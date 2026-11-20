@@ -33,6 +33,10 @@ export function VoiceRecorderSheet({ onDone, onClose }: Props) {
 
   const start = async () => {
     setError(null);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError('이 브라우저는 녹음을 지원하지 않아요 (HTTPS에서만 동작해요)');
+      return;
+    }
     const mimeType = pickRecorderMime();
     if (!mimeType) {
       setError('이 브라우저는 녹음을 지원하지 않아요');
@@ -45,7 +49,14 @@ export function VoiceRecorderSheet({ onDone, onClose }: Props) {
       return;
     }
     const chunks: Blob[] = [];
-    const r = new MediaRecorder(stream.current, { mimeType });
+    let r: MediaRecorder;
+    try {
+      r = new MediaRecorder(stream.current, { mimeType });
+    } catch {
+      cleanup();
+      setError('이 기기에서 녹음을 시작하지 못했어요');
+      return;
+    }
     r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     r.onstop = () => {
       const sec = Math.min(LIMITS.AUDIO.sec, Math.max(1, Math.round((Date.now() - startedAt.current) / 1000)));
@@ -58,7 +69,13 @@ export function VoiceRecorderSheet({ onDone, onClose }: Props) {
     rec.current = r;
     startedAt.current = Date.now();
     setElapsed(0);
-    r.start(1000);
+    try {
+      r.start(1000);
+    } catch {
+      cleanup();
+      setError('이 기기에서 녹음을 시작하지 못했어요');
+      return;
+    }
     setState('recording');
     timer.current = window.setInterval(() => {
       const s = (Date.now() - startedAt.current) / 1000;

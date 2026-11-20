@@ -172,6 +172,42 @@ const priv = await call('POST', '/capsules', { token: TA, body: { lat: A.lat, ln
 const privNear = await call('GET', '/capsules/nearby', { token: TB, query: { lat: A.lat, lng: A.lng, accuracy: 5 } });
 check(priv.status === 201 && !privNear.json.capsules?.some((c) => c.id === priv.json.id), '나만 보기 캡슐은 B에게 안 보임');
 
+console.log('\n[8] 음성 업로드 + 미디어 한도');
+const putFake = async (mediaType, mimeType, size) => {
+  const pre = await call('POST', '/uploads/presign', { token: TA, body: { files: [{ mediaType, mimeType, sizeBytes: size }] } });
+  if (pre.status !== 200) return { pre };
+  const up = await fetch(pre.json.uploads[0].uploadUrl, { method: 'PUT', headers: { 'Content-Type': mimeType }, body: new Uint8Array(size) });
+  return { pre, up, key: pre.json.uploads[0].objectKey };
+};
+for (const mime of ['audio/mp4', 'audio/webm']) {
+  const a = await putFake('AUDIO', mime, 2048);
+  const c = await call('POST', '/capsules', { token: TA, body: { lat: A.lat, lng: A.lng, accuracy: 5, location: { source: 'CURRENT' }, media: [{ mediaType: 'AUDIO', objectKey: a.key, mimeType: mime, sizeBytes: 2048, durationSec: 3, sortOrder: 0 }], visibility: 'PRIVATE', lock: { type: 'NONE' } } });
+  check(a.up?.ok && c.status === 201, `음성(${mime}) 업로드 + 묻기`, JSON.stringify(c.json));
+}
+const v = await putFake('VIDEO', 'video/mp4', 4096);
+const longVideo = await call('POST', '/capsules', { token: TA, body: { lat: A.lat, lng: A.lng, accuracy: 5, location: { source: 'CURRENT' }, media: [{ mediaType: 'VIDEO', objectKey: v.key, mimeType: 'video/mp4', sizeBytes: 4096, durationSec: 121, sortOrder: 0 }], visibility: 'PRIVATE', lock: { type: 'NONE' } } });
+check(longVideo.status === 400, '2분 넘는 동영상은 막힘 (400)');
+const six = await call('POST', '/capsules', { token: TA, body: { lat: A.lat, lng: A.lng, accuracy: 5, location: { source: 'CURRENT' }, media: Array.from({ length: 6 }, (_, i) => ({ mediaType: 'PHOTO', objectKey: `x/${i}.jpg`, mimeType: 'image/jpeg', sizeBytes: 10, sortOrder: i })), visibility: 'PRIVATE', lock: { type: 'NONE' } } });
+check(six.status === 400, '사진 6장은 막힘 (400)');
+
+console.log('\n[9] 5번 틀리면 대기 + 일부 친구 공개');
+const lockCap = await call('POST', '/capsules', { token: TA, body: { lat: A.lat, lng: A.lng, accuracy: 5, location: { source: 'CURRENT' }, body: '잠금 대기 테스트', visibility: 'FRIENDS', lock: { type: 'PIN', pin: '4321' } } });
+let last;
+for (let i = 0; i < 5; i++) last = await call('POST', `/capsules/${lockCap.json.id}/open`, { token: TB, body: { lat: A.lat, lng: A.lng, accuracy: 5, answer: '0000' } });
+check(last.status === 423 && last.json.code === 'LOCKED_OUT' && last.json.data?.retryAfterSec > 0, `5번째 틀림 → LOCKED_OUT (${last.json.data?.retryAfterSec}s)`, JSON.stringify(last.json));
+const right = await call('POST', `/capsules/${lockCap.json.id}/open`, { token: TB, body: { lat: A.lat, lng: A.lng, accuracy: 5, answer: '4321' } });
+check(right.status === 423, '대기 중엔 맞는 답도 막힘');
+const idc = `test_c_${suffix}`;
+const sc = await call('POST', '/auth/signup', { body: { loginId: idc, password: PW, nickname: '테스트C' } });
+const TC = sc.json.accessToken;
+await call('POST', `/follows/${sc.json.user.id}`, { token: TA });
+await call('POST', `/follows/${userA.id}`, { token: TC });
+const sel = await call('POST', '/capsules', { token: TA, body: { lat: A.lat, lng: A.lng, accuracy: 5, location: { source: 'CURRENT' }, body: 'B에게만', visibility: 'SELECTED', viewerIds: [userB.id], lock: { type: 'NONE' } } });
+const nb = await call('GET', '/capsules/nearby', { token: TB, query: { lat: A.lat, lng: A.lng, accuracy: 5 } });
+const nc = await call('GET', '/capsules/nearby', { token: TC, query: { lat: A.lat, lng: A.lng, accuracy: 5 } });
+check(sel.status === 201 && nb.json.capsules.some((c) => c.id === sel.json.id), '선택한 친구 B에게 보임');
+check(!nc.json.capsules.some((c) => c.id === sel.json.id) && nc.json.capsules.some((c) => c.id === lockCap.json.id), '선택 안 한 친구 C에겐 안 보임 (친구 전체 캡슐은 보임)');
+
 console.log(`\n결과: ${ok}개 통과, ${fail}개 실패`);
-console.log(`테스트 계정: ${ida}, ${idb} (비밀번호 ${PW})`);
+console.log(`테스트 계정: ${ida}, ${idb}, test_c_${suffix} (비밀번호 ${PW})`);
 process.exit(fail ? 1 : 0);
