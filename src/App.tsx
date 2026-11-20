@@ -38,9 +38,11 @@ function RequireAuth() {
   );
 }
 
+/** 로그인·가입 화면: 로그인되면 가입 직후엔 권한 안내로, 아니면 지도로 */
 function PublicOnly() {
-  const { token } = useAuth();
-  return token ? <Navigate to="/" replace /> : <Outlet />;
+  const { token, justSignedUp } = useAuth();
+  if (!token) return <Outlet />;
+  return <Navigate to={justSignedUp ? '/permissions' : '/'} replace />;
 }
 
 export function App() {

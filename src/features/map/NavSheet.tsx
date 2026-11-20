@@ -129,7 +129,7 @@ export function NavSheet({ status, accuracy, isDemo, focus, focusIsSelection, ne
       ) : (
         <>
           <p className="nav-title">
-            {nearestDistance != null ? `가장 가까운 추억까지 ${formatDistance(nearestDistance)}` : '주변에 친구의 추억이 없어요'}
+            {nearestDistance != null ? `가장 가까운 추억까지 ${formatDistance(nearestDistance)}` : '400m 안에 아직 친구의 추억이 없어요'}
           </p>
           <p className="muted">400m 안에 들어가면 지도에 안개가 나타나요</p>
         </>

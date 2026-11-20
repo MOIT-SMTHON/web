@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useAuth } from '../../auth/AuthProvider';
 import './auth.css';
@@ -17,7 +17,6 @@ function Brand() {
 
 export function LoginPage() {
   const { login } = useAuth();
-  const navigate = useNavigate();
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -28,8 +27,7 @@ export function LoginPage() {
     setBusy(true);
     setError(null);
     try {
-      await login(loginId.trim(), password);
-      navigate('/', { replace: true });
+      await login(loginId.trim(), password); // 이동은 App의 PublicOnly가 한다
     } catch (err) {
       setError(err instanceof ApiError && err.status === 401 ? '아이디 또는 비밀번호가 맞지 않아요' : (err as Error).message);
     } finally {
@@ -63,7 +61,6 @@ export function LoginPage() {
 
 export function SignupPage() {
   const { signup } = useAuth();
-  const navigate = useNavigate();
   const [loginId, setLoginId] = useState('');
   const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
@@ -79,8 +76,7 @@ export function SignupPage() {
     setBusy(true);
     setError(null);
     try {
-      await signup(loginId, password, nickname.trim());
-      navigate('/permissions', { replace: true });
+      await signup(loginId, password, nickname.trim()); // 가입 직후 → 권한 안내 (PublicOnly)
     } catch (err) {
       setError(err instanceof ApiError && err.code === 'DUPLICATE_LOGIN_ID' ? '이미 있는 아이디예요' : (err as Error).message);
     } finally {

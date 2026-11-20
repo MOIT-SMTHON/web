@@ -84,48 +84,50 @@ export function MapScreen() {
         }}
         overlayUi={
           <>
-            {m.alert && (
-              <button
-                key={m.alert.key}
-                className={`stage-banner stage-banner--${m.alert.tone}`}
-                onClick={() => {
-                  if (m.alert?.capsuleId) focusCapsule(m.alert.capsuleId);
-                  m.dismissAlert();
-                }}
-                role="status"
-              >
-                <CapsuleIcon state={m.alert.tone === 'openable' ? 'openable' : m.alert.tone === 'locked' ? 'locked' : 'fog'} size={28} />
-                <span>{m.alert.message}</span>
-              </button>
-            )}
             <div className="map-top">
-              {m.loc.demo.enabled ? (
-                <div className="demo-bar">
-                  <span>
-                    <strong>데모 모드</strong> · 지도를 길게 눌러 이동
-                  </span>
-                  {m.loc.demo.position && (
-                    <button className="btn btn-sm" onClick={() => m.loc.demo.reset()}>
-                      실제 위치
+              <div className="map-top-row">
+                {m.loc.demo.enabled ? (
+                  <div className="demo-bar">
+                    <span>
+                      <strong>데모 모드</strong> · 지도를 길게 눌러 이동
+                    </span>
+                    {m.loc.demo.position && (
+                      <button className="btn btn-sm" onClick={() => m.loc.demo.reset()}>
+                        실제 위치
+                      </button>
+                    )}
+                    <button className="btn btn-sm" onClick={() => m.loc.demo.setEnabled(false)}>
+                      끄기
                     </button>
-                  )}
-                  <button className="btn btn-sm" onClick={() => m.loc.demo.setEnabled(false)}>
-                    끄기
+                  </div>
+                ) : (
+                  <button className="btn btn-sm map-chip" onClick={() => setDemoHint((v) => !v)}>
+                    데모
                   </button>
+                )}
+                <div className="row">
+                  <Link className="btn btn-sm map-chip" to="/friends">
+                    친구
+                  </Link>
+                  <Link className="btn btn-sm map-chip" to="/me">
+                    내 정보
+                  </Link>
                 </div>
-              ) : (
-                <button className="btn btn-sm map-chip" onClick={() => setDemoHint((v) => !v)}>
-                  데모
+              </div>
+              {m.alert && (
+                <button
+                  key={m.alert.key}
+                  className={`stage-banner stage-banner--${m.alert.tone}`}
+                  onClick={() => {
+                    if (m.alert?.capsuleId) focusCapsule(m.alert.capsuleId);
+                    m.dismissAlert();
+                  }}
+                  role="status"
+                >
+                  <CapsuleIcon state={m.alert.tone === 'openable' ? 'openable' : m.alert.tone === 'locked' ? 'locked' : 'fog'} size={28} />
+                  <span>{m.alert.message}</span>
                 </button>
               )}
-              <div className="row">
-                <Link className="btn btn-sm map-chip" to="/friends">
-                  친구
-                </Link>
-                <Link className="btn btn-sm map-chip" to="/me">
-                  내 정보
-                </Link>
-              </div>
             </div>
             {demoHint && !m.loc.demo.enabled && (
               <div className="demo-hint" role="note">

@@ -13,6 +13,8 @@ interface Session {
 interface AuthValue {
   user: User | null;
   token: string | null;
+  /** 이번 세션에 막 가입했는지 (가입 직후 권한 안내 화면으로 보내기 위해) */
+  justSignedUp: boolean;
   login(loginId: string, password: string): Promise<void>;
   signup(loginId: string, password: string, nickname: string): Promise<void>;
   logout(): void;
@@ -28,6 +30,7 @@ configureApiClient({ getToken: () => current?.token ?? null, onUnauthorized: () 
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(current);
+  const [justSignedUp, setJustSignedUp] = useState(false);
 
   const save = useCallback((s: Session | null) => {
     current = s;
@@ -47,17 +50,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: session?.user ?? null,
       token: session?.token ?? null,
+      justSignedUp,
       login: async (loginId, password) => {
         const r = await authApi.login({ loginId, password });
+        setJustSignedUp(false);
         save({ token: r.accessToken, user: r.user });
       },
       signup: async (loginId, password, nickname) => {
         const r = await authApi.signup({ loginId, password, nickname });
+        setJustSignedUp(true);
         save({ token: r.accessToken, user: r.user });
       },
       logout: () => save(null),
     }),
-    [session, save],
+    [session, save, justSignedUp],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
