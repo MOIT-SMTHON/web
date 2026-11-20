@@ -44,6 +44,8 @@ a.btn-primary { color: var(--color-on-primary); }
 .btn-danger { color: var(--color-danger); }
 .btn-ghost { border-color: transparent; background: transparent; }
 .btn-block { width: 100%; }
+/* 한 줄에 꽉 찬 버튼이 여럿이면 나눠 갖기 (.btn의 flex: none 때문에 넘치지 않게) */
+.row > .btn-block { flex: 1 1 0; width: auto; min-width: 0; }
 .btn-sm { min-height: 36px; padding: 0 var(--space-3); font-size: var(--font-size-sm); }
 
 .field { display: flex; flex-direction: column; gap: var(--space-1); }

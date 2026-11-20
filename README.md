@@ -31,6 +31,7 @@ npm run preview          # 빌드 후 http://localhost:4173 — PWA(서비스 �
 | `npm run preview` | `VITE_API_VIA_PROXY=true`로 빌드 후 4173에서 미리보기 |
 | `npm run test:api` | 배포된 백엔드에 실제로 요청하는 스모크 테스트 (44개 확인) |
 | `npm run test:ui` | headless Chrome으로 화면 E2E (`npm run dev`를 켠 상태에서) |
+| `npm run test:voice` | 음성 녹음 E2E. 실제 마이크를 쓰려고 Chrome **창을 띄움** (headless는 이 Mac에서 `getUserMedia`가 멈춤). `VOICE_FAKE=1`이면 가짜 장치 |
 
 ### 미리보기(4173)가 프록시를 쓰는 이유
 
@@ -164,7 +165,7 @@ scripts/
 
 ### 확인하지 못한 것 (실기기 필요)
 
-- **음성 녹음**: 이 Mac의 headless Chrome은 `getUserMedia`에서 멈춰서 화면 녹음 흐름은 못 돌렸습니다. 음성 업로드·묻기는 API로 확인했습니다. 실제 폰에서 꼭 확인하세요.
+- **음성 녹음**: PC Chrome(실제 마이크)에서는 `npm run test:voice`로 녹음 → 미리듣기 → 담기 → R2 업로드 → 묻기 → 추억 카드 재생까지 확인했습니다. 폰(iOS Safari의 audio/mp4, 안드로이드 웹뷰)은 아직 확인 못 했습니다.
 - 아이폰 Safari PWA·안드로이드 웹뷰 실기기, HEIC 사진, 아이폰↔안드로이드 교차 재생, 실제 걷기
 - 사진 5장 / 2분 동영상처럼 큰 파일의 업로드 시간
 
@@ -181,7 +182,7 @@ scripts/
 
 ## 테스트 계정 정리
 
-테스트로 만든 계정은 모두 아이디가 `test_`로 시작합니다 (`test_a_*`, `test_b_*`, `test_c_*`, `test_ui_*`, `test_media_*`, `test_app_*`). 비밀번호는 모두 `test-password-123`. 캡슐·팔로우·열람 기록은 `ON DELETE CASCADE`라 사용자만 지우면 같이 지워집니다.
+테스트로 만든 계정은 모두 아이디가 `test_`로 시작합니다 (`test_a_*`, `test_b_*`, `test_c_*`, `test_ui_*`, `test_media_*`, `test_app_*`, `test_voice_*`, `test_cors_*`). 비밀번호는 모두 `test-password-123`. 캡슐·팔로우·열람 기록은 `ON DELETE CASCADE`라 사용자만 지우면 같이 지워집니다.
 
 ```sql
 DELETE FROM users WHERE login_id LIKE 'test\_%';

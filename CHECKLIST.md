@@ -18,6 +18,7 @@
 - [ ] `npm run build` 통과
 - [ ] `npm run test:api` → 44개 통과 (배포 백엔드에 test_ 계정을 새로 만듦)
 - [ ] `npm run dev` 켠 상태에서 `npm run test:ui` → 세 묶음 모두 "실패 0개" (스크린샷: `.scratch/shots/`)
+- [ ] `npm run test:voice` → Chrome 창이 뜨고 실제 마이크로 3초 녹음, "실패 0개"
 
 ## 3. 결정해 줄 것 / 검토할 것
 
@@ -32,7 +33,7 @@
 
 - [ ] Vercel/Cloudflare Pages에 `VITE_API_BASE_URL`, `VITE_KAKAO_JS_KEY` 설정, SPA 라우팅(모든 경로 → index.html)
 - [ ] 배포 도메인을 **카카오 사이트 도메인 · 백엔드 `CORS_ALLOWED_ORIGINS` · R2 버킷 CORS(PUT·GET)** 세 곳에 추가
-- [ ] 폰(HTTPS 배포 주소)에서 **음성 녹음** 확인 — 밤사이 headless 브라우저로는 못 돌림
+- [ ] 폰(HTTPS 배포 주소)에서 **음성 녹음** 확인 — PC Chrome에서는 `npm run test:voice`로 확인함
 - [ ] 아이폰에서 찍은 사진(HEIC)·동영상·음성이 안드로이드에서, 반대로도 재생되는지
 - [ ] 앱 껍데기 담당에게 README의 "웹 ↔ 앱 메시지 규약" 표 전달
 
