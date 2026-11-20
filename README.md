@@ -28,14 +28,14 @@ npm run preview          # 빌드 후 http://localhost:4173 — PWA(서비스 �
 | `npm run dev` | 개발 서버 (5173 고정, 카카오에 등록된 포트) |
 | `npm run build` | 타입 검사(`typecheck`) + 프로덕션 빌드 (`dist/`) |
 | `npm run typecheck` | 앱(`tsconfig.json`)과 vite 설정(`tsconfig.node.json`) 타입 검사 |
-| `npm run preview` | `VITE_API_VIA_PROXY=true`로 빌드 후 4173에서 미리보기 |
+| `npm run preview` | 빌드 후 4173에서 미리보기 (PWA·서비스 워커 확인용). 백엔드·R2를 직접 부름 |
 | `npm run test:api` | 배포된 백엔드에 실제로 요청하는 스모크 테스트 (44개 확인) |
-| `npm run test:ui` | headless Chrome으로 화면 E2E (`npm run dev`를 켠 상태에서) |
+| `npm run test:ui` | headless Chrome으로 화면 E2E (`npm run dev`를 켠 상태에서). 4173 대상은 `APP_URL=http://localhost:4173` |
 | `npm run test:voice` | 음성 녹음 E2E. 실제 마이크를 쓰려고 Chrome **창을 띄움** (headless는 이 Mac에서 `getUserMedia`가 멈춤). `VOICE_FAKE=1`이면 가짜 장치 |
 
-### 미리보기(4173)가 프록시를 쓰는 이유
+### 허용 주소 (CORS·카카오)
 
-백엔드 CORS와 R2 버킷 CORS가 **`http://localhost:5173`만 허용**합니다. 그래서 `npm run preview`는 `/api`와 R2 업로드(`/r2-proxy/<host>/...`)를 같은 출처로 보내고 vite 미리보기 서버가 대신 전달합니다(`vite.config.ts`). 개발 서버와 실제 배포는 프록시 없이 직접 부릅니다. 배포 도메인이 정해지면 백엔드 `CORS_ALLOWED_ORIGINS`와 R2 버킷 CORS에 그 도메인을 추가해야 합니다.
+`http://localhost:5173`, `http://localhost:4173`이 **카카오 사이트 도메인 · 백엔드 `CORS_ALLOWED_ORIGINS` · R2 버킷 CORS** 세 곳에 모두 등록돼 있습니다. 배포 도메인이 정해지면 세 곳에 똑같이 추가하세요. `CORS_ALLOWED_ORIGINS`는 **따옴표 없이 쉼표로만** 잇습니다: `http://localhost:5173,http://localhost:4173,https://<배포 도메인>` (따옴표를 넣으면 모든 주소가 막힙니다).
 
 ## 환경 변수
 
@@ -45,7 +45,6 @@ npm run preview          # 빌드 후 http://localhost:4173 — PWA(서비스 �
 |---|---|
 | `VITE_API_BASE_URL` | 배포된 백엔드 주소, **끝에 `/api` 포함** (예: `https://xxx.up.railway.app/api`) |
 | `VITE_KAKAO_JS_KEY` | 카카오디벨로퍼스 **JavaScript 키** (REST 키 아님). 사이트 도메인에 5173·4173·배포 도메인 등록 필요 |
-| `VITE_API_VIA_PROXY` | 직접 넣지 않음. `npm run preview`가 자동으로 `true`로 빌드 |
 
 ## 폴더 구조
 
@@ -148,7 +147,6 @@ scripts/
 | 열기 성공 시 **흔들리다 열리는 연출(0.9초)** 후 카드 | 기획서 4장 연출 포인트의 최소 버전 |
 | 묻기 성공 후 **묻히는 연출 → `/?focus=<새 id>`**로 지도 이동 | 내가 묻은 자리를 바로 보여줌 |
 | `openCapsule`(앱 알림)도 `?focus=` 경로로 처리 | 데이터·지도가 준비된 뒤 이동해야 해서. 한 경로로 통일 |
-| 미리보기(4173)는 **vite 프록시**로 API·R2를 부름 | 백엔드·R2 CORS가 5173만 허용 (위 "미리보기" 참고) |
 | 상태 관리 라이브러리 없이 **context + 작은 훅** | 화면 수가 적고, 디자인 교체 때 의존성을 줄이려고 |
 | 401이 오면 **자동 로그아웃** | MVP는 리프레시 토큰이 없음 (JWT 30일) |
 
@@ -161,7 +159,8 @@ scripts/
   - 친구 계정: 450m 표시 없음 → 330m 안개 + 배너 → 지도를 끌면 가장자리 화살표(시트에 안 가려짐) → [내 위치]로 복귀 → 길게 눌러 데모 모드 → 50m씩: "정확한 위치" 배너 → "열 수 있어요" 배너·빛나는 아이콘 → [열기] → 틀린 답 "남은 기회 4번" → 맞는 답 → 카드(사진 로드, 글) → 지도 OPENED → 내 정보 목록 → 새로고침해도 로그인 유지
   - 동영상: 3초 MP4 선택 → 길이 읽기 → R2 업로드 → 묻기 → 재생 메타데이터 로드
   - 앱 메시지 규약: `ready`, 로그인 시 `auth(token)`, `location` 메시지로 위치(브라우저 geolocation 안 씀), 잘못된 메시지 무시, `openCapsule` → 지도 이동·선택(다른 화면에 있을 때도), 로그아웃 시 `auth(null)`
-- `npm run preview`(4173) 프록시로 index·SPA 깊은 경로 새로고침·로그인·R2 업로드 200 확인
+- `npm run preview`(4173)에서도 `APP_URL=http://localhost:4173`으로 `test:ui` 세 묶음 모두 통과 (프록시 없이 백엔드·R2 직접)
+- `npm run test:voice` — Chrome 창 + 실제 마이크: 녹음 → 미리듣기 → 담기 → R2 업로드 → 묻기 → 추억 카드 재생
 
 ### 확인하지 못한 것 (실기기 필요)
 

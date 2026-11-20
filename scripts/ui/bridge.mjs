@@ -9,7 +9,7 @@ const OUT = process.env.SHOTS_DIR ?? `${HERE}../../.scratch/shots`;
 mkdirSync(OUT, { recursive: true });
 const env = Object.fromEntries(readFileSync(`${WEBDIR}/.env`, 'utf8').split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
 const API = env.VITE_API_BASE_URL.replace(/\/+$/, '');
-const APP = 'http://localhost:5173';
+const APP = process.env.APP_URL ?? 'http://localhost:5173';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0;
 const check = (c, l, x = '') => { console.log(`${c ? '  ✓' : '  ✗'} ${l} ${c ? '' : x}`); if (!c) fails++; };

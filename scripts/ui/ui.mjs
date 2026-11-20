@@ -14,7 +14,7 @@ const OUT = process.env.SHOTS_DIR ?? `${HERE}../../.scratch/shots`;
 mkdirSync(OUT, { recursive: true });
 const env = Object.fromEntries(readFileSync(`${WEBDIR}/.env`, 'utf8').split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1).trim()]));
 const API = env.VITE_API_BASE_URL.replace(/\/+$/, '');
-const APP = 'http://localhost:5173';
+const APP = process.env.APP_URL ?? 'http://localhost:5173';
 const P = { lat: 37.5512, lng: 126.9882 };
 const north = (m) => ({ latitude: P.lat + m / 111320, longitude: P.lng, accuracy: 8 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

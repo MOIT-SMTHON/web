@@ -89,7 +89,7 @@ export function uploadToSignedUrl(
 ): Promise<void> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
-    xhr.open('PUT', env.viaProxy ? toR2Proxy(url) : url);
+    xhr.open('PUT', url);
     xhr.setRequestHeader('Content-Type', contentType);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress?.(e.loaded / e.total);
@@ -102,8 +102,3 @@ export function uploadToSignedUrl(
   });
 }
 
-/** https://<host>/<path>?<q> → /r2-proxy/<host>/<path>?<q> (미리보기 전용) */
-function toR2Proxy(url: string): string {
-  const u = new URL(url);
-  return `/r2-proxy/${u.host}${u.pathname}${u.search}`;
-}
