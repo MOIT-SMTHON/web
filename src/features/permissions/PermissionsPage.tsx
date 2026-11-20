@@ -1,0 +1,80 @@
+/** 권한 안내: 위치·알림·카메라/마이크가 왜 필요한지 설명하고 요청 */
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { isInApp } from '../../native/bridge';
+import { useLocation } from '../../location/LocationProvider';
+
+type PermState = 'unknown' | 'granted' | 'denied' | 'unsupported';
+
+export function PermissionsPage() {
+  const navigate = useNavigate();
+  const loc = useLocation();
+  const [notif, setNotif] = useState<PermState>(() =>
+    !('Notification' in window) ? 'unsupported' : Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'unknown',
+  );
+  const [media, setMedia] = useState<PermState>('unknown');
+
+  const locState: PermState = loc.status === 'ok' ? 'granted' : loc.status === 'denied' ? 'denied' : 'unknown';
+
+  const askMedia = async () => {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+      s.getTracks().forEach((t) => t.stop());
+      setMedia('granted');
+    } catch {
+      setMedia('denied');
+    }
+  };
+
+  const badge = (s: PermState) => (s === 'granted' ? '✓ 허용됨' : s === 'denied' ? '✕ 거부됨' : s === 'unsupported' ? '지원 안 함' : '');
+
+  return (
+    <main className="page">
+      <header className="page-header">
+        <h1>시작하기 전에</h1>
+      </header>
+      <section className="card">
+        <div className="row-between">
+          <strong>📍 위치</strong>
+          <span className="hint">{badge(locState)}</span>
+        </div>
+        <p className="muted">
+          친구의 추억에 가까워졌는지 알려면 내 위치가 필요해요. 추억을 묻을 때도 지금 있는 곳 근처에만 묻을 수 있어요.
+          {isInApp() && ' 앱을 꺼둬도 알림을 받으려면 설정에서 위치를 "항상 허용"으로 바꿔 주세요.'}
+        </p>
+        {locState !== 'granted' && (
+          <button className="btn btn-sm" onClick={() => loc.retry()}>
+            위치 허용하기
+          </button>
+        )}
+      </section>
+      <section className="card">
+        <div className="row-between">
+          <strong>🔔 알림</strong>
+          <span className="hint">{badge(notif)}</span>
+        </div>
+        <p className="muted">근처에서 추억이 발견되면 알려드려요.</p>
+        {notif === 'unknown' && (
+          <button className="btn btn-sm" onClick={async () => setNotif((await Notification.requestPermission()) === 'granted' ? 'granted' : 'denied')}>
+            알림 허용하기
+          </button>
+        )}
+      </section>
+      <section className="card">
+        <div className="row-between">
+          <strong>📷 카메라 · 🎙 마이크</strong>
+          <span className="hint">{badge(media)}</span>
+        </div>
+        <p className="muted">추억에 사진·동영상을 찍어 담거나 음성을 녹음할 때만 써요. 나중에 필요할 때 허용해도 돼요.</p>
+        {media === 'unknown' && (
+          <button className="btn btn-sm" onClick={askMedia}>
+            카메라·마이크 허용하기
+          </button>
+        )}
+      </section>
+      <button className="btn btn-primary btn-block" onClick={() => navigate('/', { replace: true })}>
+        지도로 가기
+      </button>
+    </main>
+  );
+}
