@@ -1,0 +1,97 @@
+/*
+ * 디자인 토큰 — 색·글꼴·간격·모서리·그림자·움직임은 여기서만 정의한다.
+ * 컴포넌트 CSS는 이 변수만 참조. 디자인 단계(11장 4단계)에서는 이 파일의 값만 바꾸면 된다.
+ * 값은 임시(기본 스타일).
+ */
+:root {
+  /* 색: 브랜드 */
+  --color-primary: #5b4cdb;
+  --color-primary-strong: #4234c4;
+  --color-primary-soft: #ece9ff;
+  --color-on-primary: #ffffff;
+
+  /* 색: 바탕·글자 */
+  --color-bg: #ffffff;
+  --color-surface: #f6f6f8;
+  --color-surface-raised: #ffffff;
+  --color-border: #e2e2e8;
+  --color-text: #1b1b1f;
+  --color-text-muted: #6b6b76;
+  --color-text-faint: #9a9aa5;
+
+  /* 색: 상태 */
+  --color-danger: #d93a3a;
+  --color-danger-soft: #fdecec;
+  --color-success: #1f9d61;
+  --color-warning: #c98a00;
+  --color-demo: #e0560b;
+
+  /* 캡슐 4상태 (모양과 함께 쓰는 색) */
+  --capsule-fog: #8f8fa0;
+  /* 안개 영역 (카카오 Circle: 색과 투명도를 따로) */
+  --capsule-fog-area-color: #8f8fa0;
+  --capsule-fog-area-opacity: 0.3;
+  --capsule-locked: #6f7180;
+  --capsule-openable: #ffb300;
+  --capsule-openable-glow: rgba(255, 179, 0, 0.55);
+  --capsule-opened: #5b4cdb;
+  --capsule-mine: #1f9d61;
+
+  /* 지도: 반경 원 (안쪽일수록 진하게). 카카오 Circle은 색과 투명도를 따로 받는다 */
+  --ring-color: #5b4cdb;
+  --ring-400-opacity: 0.05;
+  --ring-200-opacity: 0.09;
+  --ring-100-opacity: 0.15;
+  --ring-stroke-opacity: 0.5;
+  --ring-bury-color: #1f9d61;
+  --ring-bury-opacity: 0.08;
+  --me-dot: #2f6bff;
+  --me-pulse: rgba(47, 107, 255, 0.35);
+
+  /* 글꼴 */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 19px;
+  --font-size-xl: 24px;
+  --font-size-xxl: 32px;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --line-height: 1.5;
+
+  /* 간격 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* 모서리 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-sheet: 20px;
+  --radius-full: 999px;
+
+  /* 그림자·레이어 */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.14);
+  --shadow-lg: 0 -6px 24px rgba(0, 0, 0, 0.12);
+  --z-map-ui: 10;
+  --z-sheet: 20;
+  --z-banner: 30;
+  --z-modal: 40;
+
+  /* 크기 */
+  --tap-min: 48px;
+  --capsule-icon-size: 40px;
+  --content-max: 560px;
+
+  /* 움직임 */
+  --motion-fast: 120ms;
+  --motion-normal: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
