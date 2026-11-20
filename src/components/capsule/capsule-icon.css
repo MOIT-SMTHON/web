@@ -1,0 +1,41 @@
+.capsule-icon {
+  position: relative; display: inline-grid; place-items: center;
+  width: var(--capsule-icon-size); height: var(--capsule-icon-size);
+  padding: 0; border: 0; background: transparent; cursor: default;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+button.capsule-icon { cursor: pointer; }
+.capsule-icon-shape { width: 100%; height: 100%; overflow: visible; }
+.ci-fill { stroke: #fff; stroke-width: 2.5; }
+.ci-glyph { fill: #fff; font-weight: var(--font-weight-bold); font-size: 18px; font-family: var(--font-family); }
+.ci-glyph--initial { font-size: 16px; }
+.ci-glyph-shape { fill: #fff; }
+.ci-glyph-line { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+.capsule-icon--fog .ci-fill { fill: var(--capsule-fog); }
+.capsule-icon--locked .ci-fill { fill: var(--capsule-locked); }
+.capsule-icon--openable .ci-fill { fill: var(--capsule-openable); }
+.capsule-icon--opened .ci-fill { fill: var(--capsule-opened); }
+.capsule-icon--opened.capsule-icon--mine .ci-fill { fill: var(--capsule-mine); }
+
+.capsule-icon--openable { animation: capsule-wobble 1.4s var(--motion-ease) infinite; }
+.capsule-icon--openable::before {
+  content: ''; position: absolute; inset: -8px; border-radius: 50%;
+  background: radial-gradient(circle, var(--capsule-openable-glow) 0%, transparent 70%);
+  animation: capsule-glow 1.4s ease-in-out infinite; z-index: -1;
+}
+@keyframes capsule-wobble { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-8deg); } 30% { transform: rotate(8deg); } 45% { transform: rotate(0); } }
+@keyframes capsule-glow { 0%, 100% { opacity: 0.5; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.15); } }
+
+.capsule-icon-avatar {
+  position: absolute; inset: 15%; width: 70%; height: 70%; border-radius: 50%; object-fit: cover;
+}
+.capsule-icon-count {
+  position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+  border-radius: var(--radius-full); background: var(--color-text); color: #fff;
+  font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); line-height: 20px; text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capsule-icon--openable, .capsule-icon--openable::before { animation: none; }
+}
