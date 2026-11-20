@@ -14,7 +14,6 @@ import { isDiscovering } from './useMapCapsules';
 import { useMapPage } from './useMapPage';
 import { CapsuleLayer } from './CapsuleLayer';
 import { NavSheet } from './NavSheet';
-import { onOpenCapsuleRequest } from '../../native/openCapsuleBus';
 import './map-screen.css';
 
 const FALLBACK_CENTER: LatLng = { lat: 37.5665, lng: 126.978 }; // 서울시청 (위치를 아직 모를 때만)
@@ -24,15 +23,31 @@ export function MapScreen() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const mapRef = useRef<kakao.maps.Map | null>(null);
+  const [mapReady, setMapReady] = useState(false);
   const [follow, setFollow] = useState(true);
   const [demoHint, setDemoHint] = useState(false);
+  // 지도를 덮는 상단 바·하단 시트 높이 (가장자리 화살표가 그 밑에 숨지 않게)
+  const topRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const [insets, setInsets] = useState({ top: 0, bottom: 0 });
+  useEffect(() => {
+    const ro = new ResizeObserver(() =>
+      setInsets({
+        top: (topRef.current?.getBoundingClientRect().bottom ?? 0) + 4,
+        bottom: bottomRef.current?.getBoundingClientRect().height ?? 0,
+      }),
+    );
+    if (topRef.current) ro.observe(topRef.current);
+    if (bottomRef.current) ro.observe(bottomRef.current);
+    return () => ro.disconnect();
+  }, []);
 
   // 내 위치 따라가기
   useEffect(() => {
     if (follow && m.me && mapRef.current) mapRef.current.panTo(toKakao(m.me));
   }, [follow, m.me?.lat, m.me?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 특정 캡슐로 지도 이동 (?focus=id 또는 앱 알림의 openCapsule)
+  // 특정 캡슐로 지도 이동 (?focus=id — 묻기 직후, 목록, 앱 알림의 openCapsule)
   const focusCapsule = (id: number) => {
     m.select(id);
     const c = m.capsules.find((x) => x.id === id);
@@ -45,15 +60,14 @@ export function MapScreen() {
   useEffect(() => {
     if (!focusParam) return;
     const id = Number(focusParam);
-    if (m.capsules.some((c) => c.id === id)) {
+    if (mapReady && m.capsules.some((c) => c.id === id)) {
       focusCapsule(id);
       params.delete('focus');
       setParams(params, { replace: true });
     } else {
       m.select(id); // 데이터가 오면 아래에서 선택 상태로 보임
     }
-  }, [focusParam, m.capsules.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => onOpenCapsuleRequest((id) => focusCapsule(id)), [m.capsules]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [focusParam, m.capsules.length, mapReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ringColor = cssVar('--ring-color', '#5b4cdb');
   const ringStroke = cssNum('--ring-stroke-opacity', 0.5);
@@ -76,6 +90,7 @@ export function MapScreen() {
         initialLevel={4}
         onReady={(map) => {
           mapRef.current = map;
+          setMapReady(true);
         }}
         onDragStart={() => setFollow(false)}
         onLongPress={(p) => {
@@ -85,7 +100,7 @@ export function MapScreen() {
         overlayUi={
           <>
             <div className="map-top">
-              <div className="map-top-row">
+              <div className="map-top-row" ref={topRef}>
                 {m.loc.demo.enabled ? (
                   <div className="demo-bar">
                     <span>
@@ -137,7 +152,7 @@ export function MapScreen() {
                 </button>
               </div>
             )}
-            <div className="map-bottom">
+            <div className="map-bottom" ref={bottomRef}>
               <div className="map-fabs">
                 <button
                   className={`btn map-fab${follow ? ' map-fab--on' : ''}`}
@@ -188,7 +203,7 @@ export function MapScreen() {
           </>
         )}
         <CapsuleLayer capsules={m.capsules} selectedId={m.selected?.id ?? null} onSelect={(id) => m.select(id)} />
-        <EdgeArrows targets={edgeTargets} />
+        <EdgeArrows targets={edgeTargets} insetTop={insets.top} insetBottom={insets.bottom} />
       </KakaoMap>
     </div>
   );

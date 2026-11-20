@@ -3,7 +3,6 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'rea
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { LocationProvider } from './location/LocationProvider';
 import { postToApp, subscribeAppMessages } from './native/bridge';
-import { emitOpenCapsule } from './native/openCapsuleBus';
 import { LoginPage, SignupPage } from './features/auth/AuthPages';
 import { PermissionsPage } from './features/permissions/PermissionsPage';
 import { MapScreen } from './features/map/MapScreen';
@@ -17,10 +16,8 @@ function AppBridge() {
   const navigate = useNavigate();
   useEffect(() => {
     const off = subscribeAppMessages((msg) => {
-      if (msg.type === 'openCapsule') {
-        navigate('/');
-        emitOpenCapsule(msg.capsuleId);
-      }
+      // 알림을 눌러 앱이 열림 → 지도에서 그 캡슐로 (데이터가 올 때까지 MapScreen이 기다렸다 이동)
+      if (msg.type === 'openCapsule') navigate(`/?focus=${msg.capsuleId}`);
     });
     postToApp({ type: 'ready' });
     return off;
