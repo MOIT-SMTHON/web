@@ -1,0 +1,18 @@
+.capsule-locked { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); text-align: center; padding-top: var(--space-5); }
+.capsule-locked .progress { width: 100%; }
+.capsule-hero { padding: var(--space-4); }
+.capsule-hero--opening { animation: open-burst 900ms var(--motion-ease) forwards; }
+@keyframes open-burst {
+  0% { transform: rotate(0) scale(1); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(12deg); }
+  60% { transform: rotate(-6deg) scale(1.1); } 100% { transform: scale(1.6); opacity: 0; }
+}
+.memory-reveal { display: flex; flex-direction: column; gap: var(--space-4); animation: reveal var(--motion-normal) var(--motion-ease); }
+@keyframes reveal { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.memory-card { display: flex; flex-direction: column; gap: var(--space-4); }
+.memory-body { white-space: pre-wrap; font-size: var(--font-size-md); }
+.photo-carousel { position: relative; border-radius: var(--radius-lg); overflow: hidden; background: var(--color-surface); }
+.photo-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.photo-track::-webkit-scrollbar { display: none; }
+.photo-track img { flex: 0 0 100%; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; scroll-snap-align: center; background: #000; }
+.photo-index { position: absolute; right: var(--space-2); bottom: var(--space-2); background: rgba(0,0,0,.55); color: #fff; font-size: var(--font-size-xs); padding: 2px 8px; border-radius: var(--radius-full); }
+.memory-video { width: 100%; border-radius: var(--radius-lg); background: #000; }
