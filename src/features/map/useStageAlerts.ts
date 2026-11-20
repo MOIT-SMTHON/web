@@ -4,6 +4,7 @@
  * 멀어져서 단계가 내려가면 그 단계로 기억하므로, 다시 다가오면 또 알린다.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../auth/AuthProvider';
 import { storage } from '../../lib/storage';
 import type { MapCapsule } from './useMapCapsules';
 
@@ -18,7 +19,9 @@ export interface StageAlert {
 
 export function useStageAlerts(capsules: MapCapsule[], ready: boolean) {
   const [alert, setAlert] = useState<StageAlert | null>(null);
-  const seen = useRef<Record<string, number>>(storage.get('stages.seen', {}));
+  // 계정마다 따로 기억 (한 기기에서 여러 계정으로 테스트해도 배너가 빠지지 않게)
+  const key = `stages.seen.${useAuth().user?.id ?? 'anon'}`;
+  const seen = useRef<Record<string, number>>(storage.get(key, {}));
 
   useEffect(() => {
     if (!ready) return;
@@ -31,7 +34,7 @@ export function useStageAlerts(capsules: MapCapsule[], ready: boolean) {
       if (r > (seen.current[c.id] ?? 0)) ups.push(c);
     }
     seen.current = next;
-    storage.set('stages.seen', next);
+    storage.set(key, next);
     if (!ups.length) return;
 
     const openable = ups.filter((c) => c.stage === 'OPENABLE');
@@ -43,7 +46,7 @@ export function useStageAlerts(capsules: MapCapsule[], ready: boolean) {
     else a = { message: `근처에서 누군가의 추억 ${fog.length}건이 발견되었어요`, tone: 'fog' };
     setAlert({ ...a, key: Date.now() });
     navigator.vibrate?.([80, 40, 80]);
-  }, [capsules, ready]);
+  }, [capsules, ready, key]);
 
   // 4초 뒤 자동으로 닫힘
   useEffect(() => {
