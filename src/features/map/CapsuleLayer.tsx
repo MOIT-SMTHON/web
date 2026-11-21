@@ -46,13 +46,14 @@ export function CapsuleLayer({ capsules, selectedId, onSelect }: { capsules: Map
         if (g.items.length === 1) {
           const c = g.items[0];
           return (
-            <MapOverlay key={g.key} position={c.anchor} zIndex={(Z[c.state] ?? 1) + (c.id === selectedId ? 10 : 0)}>
+            <MapOverlay key={g.key} position={c.anchor} yAnchor={1} zIndex={(Z[c.state] ?? 1) + (c.id === selectedId ? 10 : 0)}>
               <CapsuleIcon
                 state={c.state}
                 mine={c.mine}
                 ownerName={c.owner?.nickname}
                 ownerImageUrl={c.owner?.profileImageUrl}
-                size={c.id === selectedId ? 52 : undefined}
+                size={c.id === selectedId ? 56 : 46}
+                pin
                 onClick={() => onSelect(c.id)}
               />
             </MapOverlay>
@@ -65,12 +66,14 @@ export function CapsuleLayer({ capsules, selectedId, onSelect }: { capsules: Map
           lng: g.items.reduce((s, i) => s + i.anchor.lng, 0) / g.items.length,
         };
         return (
-          <MapOverlay key={g.key} position={center} zIndex={8}>
+          <MapOverlay key={g.key} position={center} yAnchor={1} zIndex={8}>
             <CapsuleIcon
               state={top.state}
               mine={top.mine}
               ownerName={top.owner?.nickname}
               count={g.items.length}
+              size={46}
+              pin
               title={`추억 ${g.items.length}개 묶음 — 눌러서 펼치기`}
               onClick={() => {
                 if (!map) return;

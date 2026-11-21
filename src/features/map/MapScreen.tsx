@@ -1,6 +1,14 @@
 /** 메인 지도 화면 그리기. 데이터는 useMapPage가 준다. */
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
+import { meApi } from '../../api/endpoints';
+import { useAuth } from '../../auth/AuthProvider';
+import { Avatar } from '../../components/user/Avatar';
+import { useQuery } from '../../lib/useQuery';
+import { ClosedCapsuleArt } from '../auth/CapsuleArt';
+import { HomeSheet, type SheetSnap } from './HomeSheet';
+import { HOME_TAB_REPRESS } from '../../components/nav/TabBar';
+import { MemoryCalendar } from './MemoryCalendar';
 import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
 import { EdgeArrows, type EdgeTarget } from '../../components/map/EdgeArrows';
 import { KakaoMap, toKakao } from '../../components/map/KakaoMap';
@@ -15,7 +23,6 @@ import { CapsuleLayer } from './CapsuleLayer';
 import { NavSheet } from './NavSheet';
 import { TargetRings } from './TargetRings';
 import './map-screen.css';
-import { useNewFollowerCount } from '../friends/useNewFollowerCount';
 
 const FALLBACK_CENTER: LatLng = { lat: 37.5665, lng: 126.978 }; // 서울시청 (위치를 아직 모를 때만)
 
@@ -34,25 +41,30 @@ function areaRadius(c: MapCapsule): number {
 export function MapScreen() {
   const m = useMapPage();
   const navigate = useNavigate();
-  const newFollowers = useNewFollowerCount();
+  const { user } = useAuth();
+  // 달력: 내가 묻은 추억의 날짜 (실제 데이터)
+  const mine = useQuery(() => meApi.capsules(), []);
+  const [sheetReq, setSheetReq] = useState<{ snap: SheetSnap; seq: number }>();
+  const askSheet = (snap: SheetSnap) => setSheetReq((r) => ({ snap, seq: (r?.seq ?? 0) + 1 }));
+  const expandSheet = () => askSheet('expanded');
   const [params, setParams] = useSearchParams();
+  // 홈 탭을 다시 누르면: 패널이 내려가 있으면 올리고, 올라와 있으면 내려 지도만 보이게
+  const sheetSnap = useRef<SheetSnap>('default');
+  useEffect(() => {
+    const onRepress = () => askSheet(sheetSnap.current === 'collapsed' ? 'default' : 'collapsed');
+    window.addEventListener(HOME_TAB_REPRESS, onRepress);
+    return () => window.removeEventListener(HOME_TAB_REPRESS, onRepress);
+  }, []);
   const mapRef = useRef<kakao.maps.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [follow, setFollow] = useState(true);
-  const [demoHint, setDemoHint] = useState(false);
-  // 지도를 덮는 상단 바·하단 시트 높이 (가장자리 화살표가 그 밑에 숨지 않게)
+  // 지도를 덮는 상단 알림·하단 패널 높이 (가장자리 화살표가 그 밑에 숨지 않게)
   const topRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const sheetH = useRef(0);
   const [insets, setInsets] = useState({ top: 0, bottom: 0 });
   useEffect(() => {
-    const ro = new ResizeObserver(() =>
-      setInsets({
-        top: (topRef.current?.getBoundingClientRect().bottom ?? 0) + 4,
-        bottom: bottomRef.current?.getBoundingClientRect().height ?? 0,
-      }),
-    );
+    const ro = new ResizeObserver(() => setInsets((v) => ({ ...v, top: (topRef.current?.getBoundingClientRect().bottom ?? 0) + 4 })));
     if (topRef.current) ro.observe(topRef.current);
-    if (bottomRef.current) ro.observe(bottomRef.current);
     return () => ro.disconnect();
   }, []);
 
@@ -97,11 +109,10 @@ export function MapScreen() {
     b.extend(toKakao({ lat: c.anchor.lat - dLat, lng: c.anchor.lng - dLng }));
     b.extend(toKakao({ lat: c.anchor.lat + dLat, lng: c.anchor.lng + dLng }));
     if (m.me) b.extend(toKakao(m.me));
-    // 목록이 접힌 뒤의 시트 높이로 여백을 잡는다 (펼친 높이로 잡으면 지도가 너무 멀리 축소됨)
+    // 지금 패널 높이만큼 아래 여백을 잡는다
     window.setTimeout(() => {
       const top = (topRef.current?.getBoundingClientRect().bottom ?? 0) + 8;
-      const bottom = (bottomRef.current?.getBoundingClientRect().height ?? 0) + 8;
-      map.setBounds(b, top, 24, bottom, 24);
+      map.setBounds(b, top, 24, sheetH.current + 8, 24);
     }, 60);
   };
 
@@ -117,6 +128,8 @@ export function MapScreen() {
   }));
 
   const isDemo = m.loc.source === 'demo';
+  // 길 안내 카드는 필요할 때만 (따라가는 추억·근처 추억·위치 문제)
+  const showNav = !!focus || m.discovering.length > 0 || m.loc.status === 'denied' || m.loc.status === 'unavailable' || !!m.nearbyError || !!m.knownError;
 
   return (
     <div className="map-screen">
@@ -128,49 +141,10 @@ export function MapScreen() {
           setMapReady(true);
         }}
         onDragStart={() => setFollow(false)}
-        onLongPress={
-          m.loc.demo.allowed
-            ? (p) => {
-                m.loc.demo.moveTo(p);
-                setDemoHint(false);
-              }
-            : undefined
-        }
+        onLongPress={m.loc.demo.allowed ? (p) => m.loc.demo.moveTo(p) : undefined}
         overlayUi={
           <>
-            <div className="map-top">
-              <div className="map-top-row" ref={topRef}>
-                {m.loc.demo.enabled ? (
-                  <div className="demo-bar">
-                    <span>
-                      <strong>데모 모드</strong> · 지도를 길게 눌러 이동
-                    </span>
-                    {m.loc.demo.position && (
-                      <button className="btn btn-sm" onClick={() => m.loc.demo.reset()}>
-                        실제 위치
-                      </button>
-                    )}
-                    <button className="btn btn-sm" onClick={() => m.loc.demo.setEnabled(false)}>
-                      끄기
-                    </button>
-                  </div>
-                ) : m.loc.demo.allowed ? (
-                  <button className="btn btn-sm map-chip" onClick={() => setDemoHint((v) => !v)}>
-                    데모
-                  </button>
-                ) : (
-                  <span />
-                )}
-                <div className="row">
-                  <Link className="btn btn-sm map-chip" to="/friends" aria-label={newFollowers ? `친구, 새 팔로워 ${newFollowers}명` : undefined}>
-                    친구
-                    {newFollowers > 0 && <span className="count-badge">{newFollowers > 99 ? '99+' : newFollowers}</span>}
-                  </Link>
-                  <Link className="btn btn-sm map-chip" to="/me">
-                    내 정보
-                  </Link>
-                </div>
-              </div>
+            <div className="map-top" ref={topRef}>
               {m.alert && (
                 <button
                   key={m.alert.key}
@@ -186,54 +160,87 @@ export function MapScreen() {
                 </button>
               )}
             </div>
-            {demoHint && !m.loc.demo.enabled && (
-              <div className="demo-hint" role="note">
-                지도를 길게 누르면(PC는 오른쪽 클릭) 그 자리를 가상 위치로 쓰는 데모 모드가 켜져요.
-                <button className="btn btn-sm" onClick={() => { m.loc.demo.setEnabled(true); setDemoHint(false); }}>
-                  데모 모드 켜기
-                </button>
-              </div>
-            )}
-            <div className="map-bottom" ref={bottomRef}>
-              <div className="map-fabs">
+            <HomeSheet
+              request={sheetReq}
+              onSnapChange={(s) => (sheetSnap.current = s)}
+              onHeightChange={(h) => {
+                sheetH.current = h;
+                setInsets((v) => ({ ...v, bottom: h }));
+              }}
+              floating={
                 <button
-                  className={`btn map-fab${follow ? ' map-fab--on' : ''}`}
+                  className={`home-locate${follow ? ' home-locate--on' : ''}`}
                   onClick={() => {
                     setFollow(true);
                     if (m.me && mapRef.current) mapRef.current.panTo(toKakao(m.me));
                   }}
-                  aria-label="내 위치로"
+                  aria-label="내 위치로 이동"
                 >
-                  ◎ 내 위치
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="6.5" />
+                    <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+                    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+                  </svg>
                 </button>
-                <button className="btn btn-primary map-fab" onClick={() => navigate('/capsules/new')}>
-                  ＋ 묻기
-                </button>
+              }
+            >
+              {/* 1. 사용자 */}
+              <div className="home-user">
+                {user && <Avatar user={user} size={40} />}
+                <div className="home-user-text">
+                  <strong>{user?.nickname ?? ''}님의 기억</strong>
+                  <span>오늘의 순간도 오래 간직해요</span>
+                </div>
+                <Link className="home-link" to="/me">
+                  내 추억
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m9 5 7 7-7 7" />
+                  </svg>
+                </Link>
               </div>
-              <NavSheet
-                status={m.loc.status}
-                accuracy={m.loc.coords?.accuracy ?? null}
-                isDemo={isDemo}
-                demoAllowed={m.loc.demo.allowed}
-                focus={focus}
-                focusIsSelection={!!m.selected}
-                discovering={m.discovering}
-                onPick={pickTarget}
-                nearestDistance={m.nearestDistance}
-                error={m.nearbyError ? m.nearbyError.message : m.knownError ? m.knownError.message : null}
-                onOpen={(id) => navigate(`/capsules/${id}`)}
-                onClearSelection={() => m.select(null)}
-                onRetryLocation={() => m.loc.retry()}
-                onStepToward={
-                  focus && m.me
-                    ? () => {
-                        setFollow(true);
-                        m.loc.demo.moveTo(moveToward(m.me!, focus.anchor, 50));
-                      }
-                    : undefined
-                }
-              />
-            </div>
+
+              {/* 길 안내 (따라가는 추억·근처 추억·열기) — 있을 때만 */}
+              {showNav && (
+                <NavSheet
+                  status={m.loc.status}
+                  accuracy={m.loc.coords?.accuracy ?? null}
+                  isDemo={isDemo}
+                  demoAllowed={m.loc.demo.allowed}
+                  focus={focus}
+                  focusIsSelection={!!m.selected}
+                  discovering={m.discovering}
+                  onPick={pickTarget}
+                  nearestDistance={m.nearestDistance}
+                  error={m.nearbyError ? m.nearbyError.message : m.knownError ? m.knownError.message : null}
+                  onOpen={(id) => navigate(`/capsules/${id}`)}
+                  onClearSelection={() => m.select(null)}
+                  onRetryLocation={() => m.loc.retry()}
+                  onStepToward={
+                    focus && m.me
+                      ? () => {
+                          setFollow(true);
+                          m.loc.demo.moveTo(moveToward(m.me!, focus.anchor, 50));
+                        }
+                      : undefined
+                  }
+                />
+              )}
+
+              {/* 2. 추억 묻기 */}
+              <div className="home-bury">
+                <ClosedCapsuleArt className="home-bury-art" />
+                <div className="home-bury-text">
+                  <strong>오늘의 추억을 남겨볼까요?</strong>
+                  <span>사진과 마음을 이곳에 담아두세요</span>
+                </div>
+                <Link className="btn btn-primary home-bury-btn" to="/capsules/new">
+                  <span aria-hidden="true">＋</span> 추억 묻기
+                </Link>
+              </div>
+
+              {/* 3. 추억을 묻은 날 */}
+              <MemoryCalendar capsules={mine.data} loading={mine.loading} error={mine.error} onRetry={() => void mine.reload()} onPickDay={expandSheet} />
+            </HomeSheet>
           </>
         }
       >

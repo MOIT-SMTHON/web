@@ -14,7 +14,7 @@ export function TargetRings({ target }: { target: MapCapsule | null }) {
   if (!target) return null;
   // 목표·단계가 바뀌면 원을 새로 만든다 (이전 원의 모양이 남지 않게)
   const key = `${target.id}-${target.stage}`;
-  const ringColor = cssVar('--ring-color', '#5b4cdb');
+  const ringColor = cssVar('--ring-color', '#e2604f');
   const stroke = cssNum('--ring-stroke-opacity', 0.5);
 
   if (target.stage === 'FOG' && target.fog) {

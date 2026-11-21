@@ -1,0 +1,146 @@
+/*
+ * 로그인 → 지도 연출 (총 5.9초) — 천천히, 정말 캡슐에서 꺼내는 느낌으로
+ * 0.00~0.90s 로그인 화면의 캡슐이 가운데로 천천히 옮겨옴 (JS FLIP), 배경이 로그인 화면과 같은 색으로 덮음
+ * 0.90~1.90s 틈 사이 빛이 숨 쉬듯 밝아지고, 캡슐이 한 번 살며시 흔들림
+ * 1.90~2.90s 뚜껑이 왼쪽 경첩을 축으로 오른쪽부터 천천히 들려 왼쪽으로 넘어감 (열린 그림과 같은 방향)
+ * 2.45~3.70s 틈에서 빛이 확 번짐. 가장 밝은 순간(2.70~2.90s)에 같은 캡슐의 열린 모습으로 바뀜
+ * 3.10~4.50s 입구 속 빛 위로 사진·핀·티켓이 천천히 떠오름 (아래쪽은 몸통에 가려 진짜 꺼내는 느낌)
+ * 4.10~4.90s 별이 반짝, 원본 그림으로 부드럽게 넘어가며 빛이 가라앉음
+ * 4.90~5.90s 캡슐이 살짝 다가오며 사라지고, 가운데 구멍이 넓어지며 지도가 드러남
+ *
+ * 무대(.intro-stage)는 열린 캡슐 그림(800×800)과 같은 좌표. 닫힌 캡슐은 그 몸통에 겹치도록 놓았다.
+ */
+@property --intro-hole {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: -15%;
+}
+
+.capsule-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--intro-hole), #000 calc(var(--intro-hole) + 14%));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--intro-hole), #000 calc(var(--intro-hole) + 14%));
+  animation: intro-reveal 1s cubic-bezier(0.6, 0, 0.3, 1) 4.9s forwards;
+  cursor: pointer;
+}
+
+/* 배경: 로그인 화면 배경과 같은 크림색이 서서히 덮는다 → 폼만 사라지는 것처럼 보임 */
+.intro-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 24%, rgba(255, 214, 150, 0.22) 0%, rgba(255, 255, 255, 0) 38%), var(--color-surface-raised);
+  opacity: 0;
+  animation: intro-fade-in 0.7s ease 0.05s forwards;
+}
+
+.intro-stage { position: relative; width: min(86vw, 420px); aspect-ratio: 1; }
+.intro-stage > * { position: absolute; }
+
+/* 뒤쪽 은은한 빛 */
+.intro-halo {
+  inset: -8%; border-radius: 50%;
+  background: radial-gradient(circle at 48% 52%, var(--intro-glow) 0%, transparent 60%);
+  opacity: 0; animation: intro-fade-in 1.6s ease 2.3s forwards;
+}
+
+/* ── 닫힌 캡슐 ───────────────────────── */
+.intro-fly { left: 14.4%; top: 18.1%; width: 73.6%; }
+.intro-closed {
+  width: 100%;
+  transform-origin: 50% 95%;
+  animation: intro-sway 1s ease-in-out 1s, intro-fade-out 0.2s linear 2.7s forwards;
+}
+/* 뚜껑: 왼쪽 리벳을 경첩 삼아 오른쪽이 들리며 왼쪽으로 넘어감 — 열린 그림의 뚜껑 자리로 이어짐 */
+.intro-closed .capsule-art-lid {
+  transform-origin: 7% 36%;
+  animation: intro-lid-lift 1s cubic-bezier(0.45, 0, 0.3, 1) 1.9s forwards;
+}
+.intro-closed .capsule-art-light { animation: intro-breathe 1.9s ease-in-out 0.9s forwards; }
+
+/* ── 열린 캡슐 (같은 캡슐) ───────────────────────── */
+.intro-open { inset: 0; opacity: 0; animation: intro-fade-in 0.2s linear 2.7s forwards, intro-float 1.6s ease-in-out 4.5s, intro-zoom 1s cubic-bezier(0.5, 0, 0.75, 0.3) 4.9s forwards; }
+.intro-open > img, .intro-items-clip { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+
+/* 추억들: 입구 테두리 아래는 잘라서, 안에서 꺼내 올리는 것처럼 */
+.intro-items-clip { clip-path: polygon(0 0, 100% 0, 100% 58.5%, 85.9% 58.5%, 68.4% 65%, 52.1% 64.5%, 35.3% 63.3%, 18.4% 58.5%, 0 58.5%); }
+.intro-items {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0;
+  transform: translateY(22%);
+  animation: intro-rise 1.4s cubic-bezier(0.25, 0.7, 0.3, 1) 3.1s forwards;
+}
+
+.intro-star { transform-origin: 112% 46%; opacity: 0; animation: intro-twinkle 0.8s ease-out 4.1s forwards; }
+/* 원본 한 장: 빛이 가라앉으며 그대로 드러남 (추억·별이 같은 자리라 바뀌는 티가 안 남) */
+.intro-full { opacity: 0; animation: intro-fade-in 0.5s ease 4.4s forwards; }
+
+/* 빛 번짐: 닫힌 캡슐 → 열린 캡슐로 바뀌는 순간을 통째로 감싼다 */
+.intro-spill {
+  left: -6%; top: -4%; width: 112%; height: 108%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, #ffffff 0%, rgba(255, 250, 232, 0.98) 30%, rgba(255, 228, 160, 0.55) 52%, transparent 70%);
+  opacity: 0;
+  animation: intro-spill 1.25s ease-in-out 2.45s forwards;
+  pointer-events: none;
+}
+
+@keyframes intro-fade-in { to { opacity: 1; } }
+@keyframes intro-fade-out { to { opacity: 0; } }
+@keyframes intro-sway {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -1.6deg; }
+  65% { rotate: 1.2deg; }
+}
+@keyframes intro-breathe {
+  0%   { opacity: 0; transform: scale(0.9); }
+  35%  { opacity: 0.55; transform: scale(1); }
+  55%  { opacity: 0.35; transform: scale(0.97); }
+  100% { opacity: 1; transform: scale(1.15, 1.6); }
+}
+@keyframes intro-lid-lift {
+  from { transform: none; }
+  to   { transform: translateY(-2%) rotate(-34deg); }
+}
+@keyframes intro-spill {
+  0%   { opacity: 0; transform: scale(0.6); }
+  20%  { opacity: 1; transform: scale(0.95); }
+  36%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.12); }
+}
+@keyframes intro-rise {
+  0%   { opacity: 0; transform: translateY(22%); }
+  30%  { opacity: 1; }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes intro-twinkle {
+  0%   { opacity: 0; transform: scale(0.2) rotate(-30deg); }
+  60%  { opacity: 1; transform: scale(1.08) rotate(0deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes intro-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -5px; }
+}
+@keyframes intro-zoom {
+  from { scale: 1; }
+  to   { scale: 1.35; opacity: 0; }
+}
+@keyframes intro-reveal {
+  from { --intro-hole: -15%; }
+  to   { --intro-hole: 125%; }
+}
+
+/* 움직임 줄이기: 열린 캡슐을 잠깐 보여 주고 사라짐 */
+@media (prefers-reduced-motion: reduce) {
+  .capsule-intro { -webkit-mask-image: none; mask-image: none; }
+  .capsule-intro * { animation: none !important; }
+  .capsule-intro { animation: intro-fade 0.9s ease forwards; }
+  .intro-bg, .intro-open, .intro-full { opacity: 1; }
+  .intro-items, .intro-star { display: none; }
+  .intro-fly, .intro-spill { display: none; }
+  @keyframes intro-fade { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
+}

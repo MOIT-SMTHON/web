@@ -1,9 +1,12 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent, type RefObject } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
 import { LAST_LOGIN_ID_KEY, useAuth } from '../../auth/AuthProvider';
 import { storage, storageWorks } from '../../lib/storage';
 import { isIOS, isStandalone } from '../../lib/platform';
+import wordmark from '../../assets/wordmark.webp';
+import { ClosedCapsuleArt } from './CapsuleArt';
+import { cancelIntro, holdForIntro, playCapsuleOpen, useIntroPhase } from './CapsuleOpenIntro';
 import './auth.css';
 
 const LOGIN_ID_RE = /^[a-z0-9_]{4,20}$/;
@@ -28,11 +31,29 @@ function PersistNotice() {
   return null;
 }
 
-function Brand() {
+/** 배경: 흰 바탕, 캡슐 뒤에만 아주 옅은 빛 */
+function AuthBackdrop() {
+  return <div className="auth-backdrop" aria-hidden="true" />;
+}
+
+/** 떠다니는 닫힌 캡슐 + 로고 */
+function Brand({ capsuleRef }: { capsuleRef?: RefObject<HTMLDivElement | null> }) {
+  // 연출이 시작되면 이 캡슐은 숨기고, 같은 자리에서 연출 쪽 캡슐이 날아간다
+  const phase = useIntroPhase();
+  const flying = phase === 'playing' || phase === 'covered';
   return (
     <div className="auth-brand">
-      <h1>MOIT</h1>
-      <p className="muted">MEMORY를 잇다 — 그 자리에 가야 열리는 친구의 추억</p>
+      <div className="auth-capsule" ref={capsuleRef} style={flying ? { visibility: 'hidden' } : undefined}>
+        <div className="auth-capsule-shadow" />
+        <ClosedCapsuleArt className="auth-capsule-art" />
+      </div>
+      <h1 className="auth-wordmark">
+        <img src={wordmark} alt="MOIT" draggable={false} />
+      </h1>
+      <p className="auth-tagline">
+        <span>Memory + 잇다</span>
+      </p>
+      <p className="auth-desc">그 자리에 가야 열리는 친구의 추억</p>
     </div>
   );
 }
@@ -43,14 +64,20 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const capsuleRef = useRef<HTMLDivElement>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    holdForIntro(); // 성공해도 연출이 화면을 덮을 때까지 지도로 넘어가지 않게
     try {
       await login(loginId.trim(), password); // 이동은 App의 PublicOnly가 한다
+      // 이 화면의 캡슐 자리에서 시작해 뚜껑이 열리고 지도가 펼쳐지는 연출 (App의 CapsuleOpenIntro)
+      const art = capsuleRef.current?.querySelector('.capsule-art');
+      playCapsuleOpen(art ? art.getBoundingClientRect() : null);
     } catch (err) {
+      cancelIntro();
       setError(err instanceof ApiError && err.status === 401 ? '아이디 또는 비밀번호가 맞지 않아요' : (err as Error).message);
     } finally {
       setBusy(false);
@@ -59,9 +86,10 @@ export function LoginPage() {
 
   return (
     <main className="page auth-page">
-      <Brand />
+      <AuthBackdrop />
+      <Brand capsuleRef={capsuleRef} />
       <PersistNotice />
-      <form className="stack" onSubmit={submit}>
+      <form className="stack auth-card" onSubmit={submit}>
         <div className="field">
           <label htmlFor="loginId">아이디</label>
           <input id="loginId" className="input" autoComplete="username" autoCapitalize="none" value={loginId} onChange={(e) => setLoginId(e.target.value)} required />
@@ -71,7 +99,7 @@ export function LoginPage() {
           <input id="password" className="input" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
         {error && <p className="error-text" role="alert">{error}</p>}
-        <button className="btn btn-primary btn-block" disabled={busy || !loginId || !password}>
+        <button className="btn btn-primary btn-block auth-submit" disabled={busy || !loginId || !password}>
           {busy ? '로그인 중…' : '로그인'}
         </button>
       </form>
@@ -109,8 +137,9 @@ export function SignupPage() {
 
   return (
     <main className="page auth-page">
+      <AuthBackdrop />
       <Brand />
-      <form className="stack" onSubmit={submit}>
+      <form className="stack auth-card" onSubmit={submit}>
         <div className="field">
           <label htmlFor="loginId">아이디</label>
           <input id="loginId" className="input" autoComplete="username" autoCapitalize="none" value={loginId} onChange={(e) => setLoginId(e.target.value.toLowerCase())} required />
@@ -127,7 +156,7 @@ export function SignupPage() {
           <span className="hint">추억 카드에 표시돼요 (20자까지)</span>
         </div>
         {error && <p className="error-text" role="alert">{error}</p>}
-        <button className="btn btn-primary btn-block" disabled={busy || !idOk || !pwOk || !nickOk}>
+        <button className="btn btn-primary btn-block auth-submit" disabled={busy || !idOk || !pwOk || !nickOk}>
           {busy ? '가입 중…' : '가입하기'}
         </button>
       </form>
