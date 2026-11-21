@@ -6,6 +6,7 @@ import { useQuery } from '../../lib/useQuery';
 import { useNearby } from './useNearby';
 import { isDiscovering, useMapCapsules, type MapCapsule } from './useMapCapsules';
 import { useStageAlerts } from './useStageAlerts';
+import { sortDiscovering } from './discovery';
 
 export function useMapPage() {
   const loc = useLocation();
@@ -15,12 +16,8 @@ export function useMapPage() {
   const capsules = useMapCapsules(known.data, nearby.data?.capsules, me);
   const { alert, dismiss } = useStageAlerts(capsules, nearby.data != null);
 
-  // 안내 대상: 발견 중인 캡슐 중 가장 가까운 것
-  const target: MapCapsule | null = useMemo(() => {
-    const list = capsules.filter(isDiscovering).filter((c) => c.distance != null);
-    list.sort((a, b) => a.distance! - b.distance!);
-    return list[0] ?? null;
-  }, [capsules]);
+  // 실시간 발견 목록 (열 수 있음 → 200m → 400m, 가까운 순)
+  const discovering = useMemo(() => sortDiscovering(capsules), [capsules]);
 
   // 앱이 다시 보이면 known도 다시 (다른 화면에서 열었을 수 있음)
   useEffect(() => {
@@ -37,10 +34,15 @@ export function useMapPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const selected = capsules.find((c) => c.id === selectedId) ?? null;
 
+  // 목표: 사용자가 고른 발견 중 캡슐, 없으면 목록 맨 위(가장 진행된·가까운 것)를 자동으로.
+  // 고른 캡슐을 열어서 발견 목록에서 빠지면 다시 자동으로 돌아간다.
+  const target: MapCapsule | null = (selected && isDiscovering(selected) ? selected : null) ?? discovering[0] ?? null;
+
   return {
     loc,
     me,
     capsules,
+    discovering,
     target,
     nearestDistance: nearby.data?.nearestDistance ?? null,
     nearbyError: nearby.error,

@@ -1,10 +1,15 @@
 /**
- * 하단 시트 = 내비게이션 (4장): 가장 가까운 캡슐까지 남은 거리, 다음 단계까지 남은 거리,
- * 400 → 200 → 100m 진행 바를 항상 보여준다. 엄지 영역에 묻기·내 위치·열기 버튼.
+ * 하단 시트 = 내비게이션 (4장) + 실시간 발견 목록.
+ *  - 접힌 상태: 지금 따라가는 추억(목표)까지 거리, 다음 단계까지 남은 거리, 400 → 200 → 100m 진행 바
+ *  - 펼친 상태: 근처에서 발견 중인 추억 목록 (단계·거리). 누르면 그 추억을 목표로 바꿈
+ * 지도에는 목표 하나의 원만 그리므로, 추억이 여러 개여도 지도는 어지럽지 않다.
  */
+import { useState } from 'react';
+import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
 import { formatDistance } from '../../lib/geo';
 import { DISCOVER_RADIUS_M, OPEN_RADIUS_M, POOR_ACCURACY_M, REVEAL_RADIUS_M } from '../../lib/stages';
 import type { LocationStatus } from '../../location/types';
+import { capsuleTitle, stageBadge } from './discovery';
 import type { MapCapsule } from './useMapCapsules';
 import './map-screen.css';
 
@@ -17,6 +22,10 @@ interface Props {
   /** 안내 대상(가장 가까운 발견 중 캡슐) 또는 사용자가 누른 캡슐 */
   focus: MapCapsule | null;
   focusIsSelection: boolean;
+  /** 실시간 발견 목록 (정렬됨) */
+  discovering: MapCapsule[];
+  /** 목록에서 추억을 골랐을 때 */
+  onPick(id: number): void;
   nearestDistance: number | null;
   error: string | null;
   onOpen(id: number): void;
@@ -31,7 +40,7 @@ function nextStep(c: MapCapsule): { title: string; detail: string } {
     case 'FOG':
       return { title: '안개 속 어딘가에 추억이 있어요', detail: `${formatDistance(Math.max(0, d - REVEAL_RADIUS_M))} 더 가면 정확한 위치가 보여요` };
     case 'REVEALED':
-      return { title: '정확한 위치가 보여요', detail: `${formatDistance(Math.max(0, d - OPEN_RADIUS_M))} 더 가면 열 수 있어요` };
+      return { title: '정확한 위치가 드러났어요', detail: `안쪽 원까지 ${formatDistance(Math.max(0, d - OPEN_RADIUS_M))} 더 가면 열 수 있어요` };
     case 'OPENABLE':
       return { title: '추억을 열 수 있어요', detail: c.lock?.type === 'QUESTION' ? '질문에 답하면 열려요' : c.lock?.type === 'PIN' ? '비밀번호 4자리로 열려요' : '바로 열 수 있어요' };
     case 'OPENED':
@@ -59,7 +68,28 @@ export function ProgressBar({ distance }: { distance: number }) {
   );
 }
 
-export function NavSheet({ status, accuracy, isDemo, demoAllowed, focus, focusIsSelection, nearestDistance, error, onOpen, onClearSelection, onRetryLocation, onStepToward }: Props) {
+function DiscoveryList({ items, targetId, onPick }: { items: MapCapsule[]; targetId: number | null; onPick(id: number): void }) {
+  return (
+    <ul className="discovery-list" aria-label="근처에서 발견한 추억">
+      {items.map((c) => (
+        <li key={c.id}>
+          <button className={`discovery-item${c.id === targetId ? ' discovery-item--on' : ''}`} onClick={() => onPick(c.id)} aria-current={c.id === targetId}>
+            <CapsuleIcon state={c.state} size={32} />
+            <span className="discovery-name">
+              <strong>{capsuleTitle(c)}</strong>
+              {c.id === targetId && <span className="discovery-following">따라가는 중</span>}
+            </span>
+            <span className={`discovery-badge discovery-badge--${c.stage.toLowerCase()}`}>{stageBadge(c)}</span>
+            <span className="discovery-distance">{c.distance != null ? formatDistance(c.distance) : '—'}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function NavSheet({ status, accuracy, isDemo, demoAllowed, focus, focusIsSelection, discovering, onPick, nearestDistance, error, onOpen, onClearSelection, onRetryLocation, onStepToward }: Props) {
+  const [expanded, setExpanded] = useState(false);
   if (status === 'denied' || status === 'unavailable') {
     return (
       <div className="nav-sheet">
@@ -134,6 +164,23 @@ export function NavSheet({ status, accuracy, isDemo, demoAllowed, focus, focusIs
             {nearestDistance != null ? `가장 가까운 추억까지 ${formatDistance(nearestDistance)}` : '400m 안에 아직 친구의 추억이 없어요'}
           </p>
           <p className="muted">400m 안에 들어가면 지도에 안개가 나타나요</p>
+        </>
+      )}
+      {discovering.length > 0 && (
+        <>
+          <button className="discovery-toggle" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
+            {expanded ? '▼ 접기' : `▲ 근처 추억 ${discovering.length}개`}
+          </button>
+          {expanded && (
+            <DiscoveryList
+              items={discovering}
+              targetId={focus?.id ?? null}
+              onPick={(id) => {
+                onPick(id);
+                setExpanded(false);
+              }}
+            />
+          )}
         </>
       )}
     </div>

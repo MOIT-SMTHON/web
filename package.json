@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p tsconfig.node.json",
     "preview": "vite build && vite preview",
     "test:api": "node scripts/e2e-smoke.mjs scripts/ui/fixture.jpg",
-    "test:ui": "node scripts/ui/ui.mjs && node scripts/ui/media.mjs && node scripts/ui/bridge.mjs",
+    "test:ui": "node scripts/ui/ui.mjs && node scripts/ui/media.mjs && node scripts/ui/bridge.mjs && node scripts/ui/discovery.mjs",
     "test:voice": "node scripts/ui/voice.mjs"
   },
   "dependencies": {

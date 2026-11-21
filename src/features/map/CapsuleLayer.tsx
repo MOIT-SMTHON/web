@@ -1,12 +1,11 @@
 /**
- * 캡슐들을 지도에 그린다: 안개 원(FOG) + CapsuleIcon. 가까운 아이콘은 개수 묶음으로 표시하고,
- * 묶음을 누르면 확대한다. 데이터는 props로만 받는다.
+ * 지도에 보일 캡슐 아이콘을 그린다 (어떤 캡슐을 보일지는 MapScreen이 정함).
+ * 가까운 아이콘은 개수 묶음으로 표시하고, 묶음을 누르면 확대한다. 원은 TargetRings가 그린다.
  */
 import { useMemo, useState } from 'react';
 import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
 import { toKakao, useKakaoMapInstance } from '../../components/map/KakaoMap';
-import { MapCircle, MapOverlay, useMapEvent } from '../../components/map/MapShapes';
-import { cssNum, cssVar } from '../../kakao/loadKakao';
+import { MapOverlay, useMapEvent } from '../../components/map/MapShapes';
 import type { MapCapsule } from './useMapCapsules';
 
 const CLUSTER_PX = 44;
@@ -21,9 +20,6 @@ export function CapsuleLayer({ capsules, selectedId, onSelect }: { capsules: Map
   const map = useKakaoMapInstance();
   const [level, setLevel] = useState(() => map?.getLevel() ?? 4);
   useMapEvent('zoom_changed', () => map && setLevel(map.getLevel()));
-
-  const fogColor = cssVar('--capsule-fog-area-color', '#8f8fa0');
-  const fogOpacity = cssNum('--capsule-fog-area-opacity', 0.3);
 
   // 화면 픽셀 거리로 묶기 (확대 수준이 바뀔 때만 다시 계산; 팬은 상대 거리에 영향 없음)
   const groups = useMemo<Group[]>(() => {
@@ -46,20 +42,6 @@ export function CapsuleLayer({ capsules, selectedId, onSelect }: { capsules: Map
 
   return (
     <>
-      {capsules
-        .filter((c) => c.fog)
-        .map((c) => (
-          <MapCircle
-            key={`fog-${c.id}`}
-            center={c.fog!.center}
-            radius={c.fog!.radius}
-            fillColor={fogColor}
-            fillOpacity={fogOpacity}
-            strokeOpacity={0.5}
-            strokeStyle="dash"
-            zIndex={1}
-          />
-        ))}
       {groups.map((g) => {
         if (g.items.length === 1) {
           const c = g.items[0];

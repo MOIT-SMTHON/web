@@ -30,9 +30,12 @@ export function MapCircle({ center, radius, fillColor, fillOpacity, strokeColor,
   }, [map]);
 
   useEffect(() => {
-    circle.current?.setOptions({
-      center: toKakao(center),
-      radius,
+    const c = circle.current;
+    if (!c) return;
+    // setOptions는 위치·반경을 바꾸지 않으므로 따로 지정
+    c.setPosition(toKakao(center));
+    c.setRadius(radius);
+    c.setOptions({
       fillColor,
       fillOpacity,
       strokeColor: strokeColor ?? fillColor,

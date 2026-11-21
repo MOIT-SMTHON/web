@@ -5,7 +5,7 @@
 | 명령 | 하는 일 |
 |---|---|
 | `npm run test:api` | API 스모크 테스트 44개 (가입 → 친구 → 묻기·업로드 → 단계 변화 → 잠금 열기 등) |
-| `npm run test:ui` | headless Chrome 화면 E2E 세 묶음: 메인 흐름(`ui`), 동영상(`media`), 앱 메시지 규약(`bridge`). `npm run dev`를 켠 상태에서 |
+| `npm run test:ui` | headless Chrome 화면 E2E 네 묶음: 메인 흐름(`ui`), 동영상(`media`), 앱 메시지 규약(`bridge`), 추억 1·3·10개일 때 지도와 발견 목록(`discovery`). `npm run dev`를 켠 상태에서 |
 | `npm run test:voice` | 음성 녹음 E2E. 실제 마이크를 쓰려고 Chrome **창을 띄움** (headless는 이 Mac에서 `getUserMedia`가 멈춤). `VOICE_FAKE=1`이면 가짜 장치 |
 
 - 다른 주소를 대상으로: `APP_URL=https://moit.smthon.workers.dev npm run test:ui`

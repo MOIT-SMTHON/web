@@ -4,19 +4,31 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
 import { EdgeArrows, type EdgeTarget } from '../../components/map/EdgeArrows';
 import { KakaoMap, toKakao } from '../../components/map/KakaoMap';
-import { MapCircle, MapOverlay } from '../../components/map/MapShapes';
+import { MapOverlay } from '../../components/map/MapShapes';
 import { MyLocationDot } from '../../components/map/MyLocationDot';
-import { cssNum, cssVar } from '../../kakao/loadKakao';
 import { moveToward } from '../../lib/geo';
-import { DISCOVER_RADIUS_M, OPEN_RADIUS_M, REVEAL_RADIUS_M } from '../../lib/stages';
+import { REVEAL_RADIUS_M } from '../../lib/stages';
 import type { LatLng } from '../../location/types';
-import { isDiscovering } from './useMapCapsules';
+import type { MapCapsule } from './useMapCapsules';
 import { useMapPage } from './useMapPage';
 import { CapsuleLayer } from './CapsuleLayer';
 import { NavSheet } from './NavSheet';
+import { TargetRings } from './TargetRings';
 import './map-screen.css';
 
 const FALLBACK_CENTER: LatLng = { lat: 37.5665, lng: 126.978 }; // 서울시청 (위치를 아직 모를 때만)
+
+/** 지도에 아이콘으로 보일 캡슐: 내 것·연 것, 열 수 있는 것(모두), 그리고 목표가 안개면 그 "?" */
+function visibleOnMap(c: MapCapsule, target: MapCapsule | null): boolean {
+  if (c.stage === 'MINE' || c.stage === 'OPENED' || c.stage === 'OPENABLE') return true;
+  return c.stage === 'FOG' && c.id === target?.id;
+}
+
+/** 원이 화면에 다 들어오게 잡을 반경 */
+function areaRadius(c: MapCapsule): number {
+  if (c.stage === 'FOG') return c.fog?.radius ?? REVEAL_RADIUS_M;
+  return c.stage === 'REVEALED' ? REVEAL_RADIUS_M : 120;
+}
 
 export function MapScreen() {
   const m = useMapPage();
@@ -42,10 +54,10 @@ export function MapScreen() {
     return () => ro.disconnect();
   }, []);
 
-  // 내 위치 따라가기
+  // 내 위치 따라가기 (지도가 위치보다 늦게 준비돼도 준비되는 순간 이동하도록 mapReady 포함)
   useEffect(() => {
     if (follow && m.me && mapRef.current) mapRef.current.panTo(toKakao(m.me));
-  }, [follow, m.me?.lat, m.me?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [follow, mapReady, m.me?.lat, m.me?.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 특정 캡슐로 지도 이동 (?focus=id — 묻기 직후, 목록, 앱 알림의 openCapsule)
   const focusCapsule = (id: number) => {
@@ -69,11 +81,32 @@ export function MapScreen() {
     }
   }, [focusParam, m.capsules.length, mapReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const ringColor = cssVar('--ring-color', '#5b4cdb');
-  const ringStroke = cssNum('--ring-stroke-opacity', 0.5);
+  // 목록에서 고르면: 그 추억을 목표로 + 나와 그 추억의 원이 한 화면에 들어오게
+  const pickTarget = (id: number) => {
+    m.select(id);
+    const c = m.capsules.find((x) => x.id === id);
+    const map = mapRef.current;
+    if (!c || !map) return;
+    setFollow(false);
+    const r = areaRadius(c);
+    const dLat = r / 111_320;
+    const dLng = r / (111_320 * Math.cos((c.anchor.lat * Math.PI) / 180));
+    const b = new kakao.maps.LatLngBounds();
+    b.extend(toKakao({ lat: c.anchor.lat - dLat, lng: c.anchor.lng - dLng }));
+    b.extend(toKakao({ lat: c.anchor.lat + dLat, lng: c.anchor.lng + dLng }));
+    if (m.me) b.extend(toKakao(m.me));
+    // 목록이 접힌 뒤의 시트 높이로 여백을 잡는다 (펼친 높이로 잡으면 지도가 너무 멀리 축소됨)
+    window.setTimeout(() => {
+      const top = (topRef.current?.getBoundingClientRect().bottom ?? 0) + 8;
+      const bottom = (bottomRef.current?.getBoundingClientRect().height ?? 0) + 8;
+      map.setBounds(b, top, 24, bottom, 24);
+    }, 60);
+  };
 
   const focus = m.selected ?? m.target;
-  const edgeTargets: EdgeTarget[] = m.capsules.filter(isDiscovering).map((c) => ({
+  const shown = m.capsules.filter((c) => visibleOnMap(c, m.target));
+  // 가장자리 화살표: 목표와 열 수 있는 추억만 (나머지는 하단 목록에서)
+  const edgeTargets: EdgeTarget[] = m.capsules.filter((c) => c.id === m.target?.id || c.stage === 'OPENABLE').map((c) => ({
     id: c.id,
     position: c.anchor,
     distance: c.distance ?? 0,
@@ -181,6 +214,8 @@ export function MapScreen() {
                 demoAllowed={m.loc.demo.allowed}
                 focus={focus}
                 focusIsSelection={!!m.selected}
+                discovering={m.discovering}
+                onPick={pickTarget}
                 nearestDistance={m.nearestDistance}
                 error={m.nearbyError ? m.nearbyError.message : m.knownError ? m.knownError.message : null}
                 onOpen={(id) => navigate(`/capsules/${id}`)}
@@ -199,17 +234,14 @@ export function MapScreen() {
           </>
         }
       >
+        {/* 원은 내 위치가 아니라 목표 추억 기준 */}
+        <TargetRings target={m.target} />
         {m.me && (
-          <>
-            <MapCircle center={m.me} radius={DISCOVER_RADIUS_M} fillColor={ringColor} fillOpacity={cssNum('--ring-400-opacity', 0.05)} strokeOpacity={ringStroke} strokeStyle="dash" zIndex={0} />
-            <MapCircle center={m.me} radius={REVEAL_RADIUS_M} fillColor={ringColor} fillOpacity={cssNum('--ring-200-opacity', 0.09)} strokeOpacity={ringStroke} strokeStyle="dash" zIndex={0} />
-            <MapCircle center={m.me} radius={OPEN_RADIUS_M} fillColor={ringColor} fillOpacity={cssNum('--ring-100-opacity', 0.15)} strokeOpacity={ringStroke} zIndex={0} />
-            <MapOverlay position={m.me} zIndex={20}>
-              <MyLocationDot source={m.loc.source} />
-            </MapOverlay>
-          </>
+          <MapOverlay position={m.me} zIndex={20}>
+            <MyLocationDot source={m.loc.source} />
+          </MapOverlay>
         )}
-        <CapsuleLayer capsules={m.capsules} selectedId={m.selected?.id ?? null} onSelect={(id) => m.select(id)} />
+        <CapsuleLayer capsules={shown} selectedId={focus?.id ?? null} onSelect={(id) => m.select(id)} />
         <EdgeArrows targets={edgeTargets} insetTop={insets.top} insetBottom={insets.bottom} />
       </KakaoMap>
     </div>
