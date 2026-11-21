@@ -14,8 +14,13 @@ const AUDIO_TYPES = ['audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/webm', 'aud
 
 const EXT: Record<string, string> = {
   jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', webp: 'image/webp',
-  mp4: 'video/mp4', mov: 'video/quicktime', m4v: 'video/mp4',
+  mp4: 'video/mp4', mov: 'video/quicktime', qt: 'video/quicktime', m4v: 'video/mp4',
+  // 서버가 받지 않는 형식이지만, 형식 정보가 빈 파일도 "3GP라서 안 됨"을 알려 주려고 알아본다
+  '3gp': 'video/3gpp', '3g2': 'video/3gpp2',
 };
+
+/** 일부 안드로이드 카메라가 주는 3GP (서버 미지원) */
+export const isThreeGp = (mime: string) => mime === 'video/3gpp' || mime === 'video/3gpp2';
 
 /** "audio/webm;codecs=opus" → "audio/webm". 빈 형식은 확장자로 추정 */
 export function baseMime(file: Blob & { name?: string }): string {

@@ -66,7 +66,13 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     setStatus((s) => (s === 'ok' ? s : 'locating'));
     const id = navigator.geolocation.watchPosition(
       (p) => {
-        setRealCoords({ latitude: p.coords.latitude, longitude: p.coords.longitude, accuracy: p.coords.accuracy ?? null });
+        setRealCoords({
+          latitude: p.coords.latitude,
+          longitude: p.coords.longitude,
+          accuracy: p.coords.accuracy ?? null,
+          heading: p.coords.heading,
+          speed: p.coords.speed,
+        });
         setRealSource('browser');
         setStatus('ok');
       },

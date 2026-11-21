@@ -16,6 +16,7 @@ import { NavSheet } from './NavSheet';
 import { TargetRings } from './TargetRings';
 import './map-screen.css';
 import { useNewFollowerCount } from '../friends/useNewFollowerCount';
+import { useHeading } from '../../location/useHeading';
 
 const FALLBACK_CENTER: LatLng = { lat: 37.5665, lng: 126.978 }; // 서울시청 (위치를 아직 모를 때만)
 
@@ -35,6 +36,8 @@ export function MapScreen() {
   const m = useMapPage();
   const navigate = useNavigate();
   const newFollowers = useNewFollowerCount();
+  // 내 방향: 지도 화면이 떠 있는 동안만 센서를 듣는다. 데모 위치일 땐 GPS 이동 방향은 쓰지 않는다
+  const heading = useHeading({ active: true, gps: m.loc.source === 'demo' ? null : m.loc.realCoords });
   const [params, setParams] = useSearchParams();
   const mapRef = useRef<kakao.maps.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -206,6 +209,12 @@ export function MapScreen() {
                 >
                   ◎ 내 위치
                 </button>
+                {heading.needsPermission && (
+                  // 아이폰: 방향 센서는 사용자가 눌러야 허용을 물을 수 있다
+                  <button className="btn btn-sm map-fab map-fab--compass" onClick={() => void heading.requestPermission()}>
+                    🧭 방향 켜기
+                  </button>
+                )}
                 <button className="btn btn-primary map-fab" onClick={() => navigate('/capsules/new')}>
                   ＋ 묻기
                 </button>
@@ -241,7 +250,7 @@ export function MapScreen() {
         <TargetRings target={m.target} />
         {m.me && (
           <MapOverlay position={m.me} zIndex={20}>
-            <MyLocationDot source={m.loc.source} />
+            <MyLocationDot source={m.loc.source} heading={heading.deg} />
           </MapOverlay>
         )}
         <CapsuleLayer capsules={shown} selectedId={focus?.id ?? null} onSelect={(id) => m.select(id)} />

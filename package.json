@@ -12,7 +12,9 @@
     "test:ui": "node scripts/ui/ui.mjs && node scripts/ui/media.mjs && node scripts/ui/bridge.mjs && node scripts/ui/discovery.mjs",
     "test:voice": "node scripts/ui/voice.mjs",
     "test:optional": "node scripts/ui/optional.mjs",
-    "test:follows": "node scripts/ui/follows.mjs"
+    "test:follows": "node scripts/ui/follows.mjs",
+    "test:heading": "node scripts/ui/heading.mjs",
+    "test:capture": "node scripts/ui/capture.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4",

@@ -6,7 +6,9 @@ import type { Coords } from '../location/types';
 
 export type AppToWebMessage =
   | { type: 'location'; coords: Coords }
-  | { type: 'openCapsule'; capsuleId: number };
+  | { type: 'openCapsule'; capsuleId: number }
+  /** 앱이 아는 내 방향 (° 북=0, 시계 방향). 오면 웹 센서보다 우선 */
+  | { type: 'heading'; heading: number; source: 'compass' | 'gps' };
 
 export type WebToAppMessage =
   | { type: 'auth'; accessToken: string | null }
@@ -44,7 +46,16 @@ function parse(raw: unknown): AppToWebMessage | null {
     if (m.type === 'location') {
       const c = m.coords;
       if (!c || typeof c.latitude !== 'number' || typeof c.longitude !== 'number') return null;
-      return { type: 'location', coords: { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy ?? null } };
+      const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+      return {
+        type: 'location',
+        coords: { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy ?? null, heading: num(c.heading), speed: num(c.speed) },
+      };
+    }
+    if (m.type === 'heading') {
+      const h = Number(m.heading);
+      if (!Number.isFinite(h)) return null;
+      return { type: 'heading', heading: ((h % 360) + 360) % 360, source: m.source === 'gps' ? 'gps' : 'compass' };
     }
     if (m.type === 'openCapsule') {
       const id = Number(m.capsuleId);

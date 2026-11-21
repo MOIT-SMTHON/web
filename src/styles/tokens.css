@@ -47,6 +47,10 @@
   --ring-bury-opacity: 0.08;
   --me-dot: #2f6bff;
   --me-pulse: rgba(47, 107, 255, 0.35);
+  /* 내 방향 부채꼴 (점과 같은 파랑, 안쪽 진하고 바깥으로 흐려짐) */
+  --me-heading: #2f6bff;
+  --me-heading-size: 100px;
+  --me-heading-turn: 180ms;
 
   /* 글꼴 */
   --font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif;

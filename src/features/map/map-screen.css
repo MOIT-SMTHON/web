@@ -36,6 +36,7 @@
 .map-fabs > * { pointer-events: auto; }
 .map-fab { box-shadow: var(--shadow-md); border-radius: var(--radius-full); }
 .map-fab--on { color: var(--me-dot); }
+.map-fab--compass { align-self: center; margin-right: auto; margin-left: var(--space-2); }
 
 .nav-sheet {
   max-width: var(--content-max); width: 100%; margin: 0 auto;

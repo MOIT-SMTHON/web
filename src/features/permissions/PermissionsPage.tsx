@@ -6,6 +6,7 @@ import { useLocation } from '../../location/LocationProvider';
 import { peekReturnTo } from '../../lib/returnTo';
 import { enablePush, pushSupport } from '../../lib/push';
 import { isIOS, isStandalone, locationPermissionHelp } from '../../lib/platform';
+import { orientationNeedsPermission, requestOrientationPermission, savedOrientationPermission } from '../../location/heading';
 
 type PermState = 'unknown' | 'granted' | 'denied' | 'unsupported';
 
@@ -17,6 +18,12 @@ export function PermissionsPage() {
   );
   const [media, setMedia] = useState<PermState>('unknown');
   const [notifError, setNotifError] = useState<string | null>(null);
+  // 방향: 아이폰만 사용자가 눌러 허용해야 한다 (크롬도 requestPermission이 있지만 묻지 않고 허용됨)
+  const showCompass = isIOS() && orientationNeedsPermission() && !isInApp();
+  const [compass, setCompass] = useState<PermState>(() => {
+    const p = savedOrientationPermission();
+    return p === 'unknown' ? 'unknown' : p;
+  });
 
   const locState: PermState = loc.status === 'ok' ? 'granted' : loc.status === 'denied' ? 'denied' : 'unknown';
 
@@ -97,6 +104,21 @@ export function PermissionsPage() {
           </button>
         )}
       </section>
+      {showCompass && (
+        <section className="card">
+          <div className="row-between">
+            <strong>🧭 방향</strong>
+            <span className="hint">{badge(compass)}</span>
+          </div>
+          <p className="muted">지도에서 내가 어느 쪽을 보고 있는지 보여 줘요. 방향 값은 이 기기에서만 쓰고 어디에도 보내지 않아요.</p>
+          {compass !== 'granted' && (
+            <button className="btn btn-sm" onClick={async () => setCompass(await requestOrientationPermission())}>
+              방향 허용하기
+            </button>
+          )}
+          {compass === 'denied' && <p className="hint">설정 › Safari › 동작 및 방향 접근을 켠 뒤 다시 눌러 주세요.</p>}
+        </section>
+      )}
       <button className="btn btn-primary btn-block" onClick={() => navigate(peekReturnTo(), { replace: true })}>
         지도로 가기
       </button>

@@ -8,6 +8,8 @@
 | `npm run test:ui` | headless Chrome 화면 E2E 네 묶음: 메인 흐름(`ui`), 동영상(`media`), 앱 메시지 규약(`bridge`), 추억 1·3·10개일 때 지도와 발견 목록(`discovery`). `npm run dev`를 켠 상태에서 |
 | `npm run test:optional` | "여유 있으면" 기능 화면 E2E: 프로필 사진·닉네임·QR, 친구 묶음, 직접 쓴 질문으로 열기, 24시간 이내 수정, QR 링크로 팔로우. 서버 배포 전이면 `API_URL=http://localhost:8080/api` |
 | `npm run test:follows` | 팔로워·팔로잉 목록 E2E (360px 폭): 새 팔로워 배지·강조·봤음 처리, 맞팔로우, "대기 중" 취소·다시 팔로우, 알림 설정 스위치, 시·분 표시 |
+| `npm run test:heading` | 지도 내 방향 부채꼴: 센서 없음 → 점만, 개발자 도구 방향 에뮬레이션 → 회전, 359°→1° 한 바퀴 안 돎, 절대 방향 센서(안드로이드식), GPS 이동 방향 우선(1.5m/s↑), 앱 `heading` 메시지 최우선·3초 뒤 해제, 탭 숨김·화면 이동 시 센서 해제, 아이폰식 "방향 켜기" 권한 |
+| `npm run test:capture` | 묻기 화면 촬영: 휴대폰은 사진·동영상 → "촬영하기 / 앨범에서 고르기" 시트, capture 입력, 촬영 취소, 형식이 빈 파일(확장자), 3GP 거부, 200MB·2분 초과 안내, PC는 바로 파일 선택 |
 | `npm run test:voice` | 음성 녹음 E2E. 실제 마이크를 쓰려고 Chrome **창을 띄움** (headless는 이 Mac에서 `getUserMedia`가 멈춤). `VOICE_FAKE=1`이면 가짜 장치 |
 
 - 다른 주소를 대상으로: `APP_URL=https://moit.smthon.workers.dev npm run test:ui`
@@ -30,6 +32,11 @@
 
 - `test:follows` 31개 통과 (360px 폭, 한국 시간대)
 - 서비스 워커: 빌드(4173)에 팔로우 알림 payload(`url: /friends`, `tag: follow-{id}`)를 DevTools로 보내 알림 표시 → 누르면 열린 앱이 `/friends`로 이동 확인
+
+### 내 방향 표시, 바로 촬영 (2026-11-21, 운영 API + 5173)
+
+- `test:heading`, `test:capture` 모두 통과 (headless Chrome: CDP 방향·센서·위치 에뮬레이션, 촬영은 capture 입력에 파일을 넣어 대신 확인)
+- 개발자 도구 Sensors 탭 확인은 **기기 툴바를 끈 데스크톱 화면**에서: 휴대폰 UA에선 북쪽 기준이 아닌 상대 방향 값을 일부러 쓰지 않는다
 
 ## 확인하지 못한 것 (실기기 필요)
 
