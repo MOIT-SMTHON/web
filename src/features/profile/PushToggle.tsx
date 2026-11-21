@@ -1,4 +1,4 @@
-/** 웹 푸시 켜기·끄기 (친구가 새 추억을 묻었을 때, 친구가 내 추억을 열었을 때) */
+/** 이 기기에서 웹 푸시 받기 켜기·끄기. 무엇을 받을지는 NotificationSettingsSection(계정 단위) */
 import { useEffect, useState } from 'react';
 import { currentSubscription, disablePush, enablePush, pushSupport } from '../../lib/push';
 
@@ -37,8 +37,8 @@ export function PushToggle() {
     <div className="stack">
       <div className="row-between">
         <div className="stack" style={{ gap: 0 }}>
-          <strong>알림</strong>
-          <span className="hint">친구가 새 추억을 묻거나 내 추억을 열면 알려드려요</span>
+          <strong>이 기기에서 알림 받기</strong>
+          <span className="hint">아래에서 켠 알림을 이 기기로 보내 드려요</span>
         </div>
         {support === 'ok' && (
           <button className="btn btn-sm" aria-pressed={!!on} disabled={busy || on === null} onClick={() => void toggle()}>

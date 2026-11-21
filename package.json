@@ -11,7 +11,8 @@
     "test:api": "node scripts/e2e-smoke.mjs scripts/ui/fixture.jpg",
     "test:ui": "node scripts/ui/ui.mjs && node scripts/ui/media.mjs && node scripts/ui/bridge.mjs && node scripts/ui/discovery.mjs",
     "test:voice": "node scripts/ui/voice.mjs",
-    "test:optional": "node scripts/ui/optional.mjs"
+    "test:optional": "node scripts/ui/optional.mjs",
+    "test:follows": "node scripts/ui/follows.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4",

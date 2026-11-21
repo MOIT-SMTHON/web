@@ -10,6 +10,7 @@ import { useProfile } from './useProfile';
 import { ProfileEditor } from './ProfileEditor';
 import { MyQrCard } from '../friends/MyQrCard';
 import { PushToggle } from './PushToggle';
+import { NotificationSettingsSection } from './NotificationSettingsSection';
 import '../friends/friends.css';
 import './profile.css';
 
@@ -133,6 +134,7 @@ export function ProfilePage() {
           </div>
         )}
         <PushToggle />
+        <NotificationSettingsSection />
         <Link className="btn btn-sm" to="/permissions">
           권한 안내 다시 보기
         </Link>

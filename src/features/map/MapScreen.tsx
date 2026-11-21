@@ -15,6 +15,7 @@ import { CapsuleLayer } from './CapsuleLayer';
 import { NavSheet } from './NavSheet';
 import { TargetRings } from './TargetRings';
 import './map-screen.css';
+import { useNewFollowerCount } from '../friends/useNewFollowerCount';
 
 const FALLBACK_CENTER: LatLng = { lat: 37.5665, lng: 126.978 }; // 서울시청 (위치를 아직 모를 때만)
 
@@ -33,6 +34,7 @@ function areaRadius(c: MapCapsule): number {
 export function MapScreen() {
   const m = useMapPage();
   const navigate = useNavigate();
+  const newFollowers = useNewFollowerCount();
   const [params, setParams] = useSearchParams();
   const mapRef = useRef<kakao.maps.Map | null>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -160,8 +162,9 @@ export function MapScreen() {
                   <span />
                 )}
                 <div className="row">
-                  <Link className="btn btn-sm map-chip" to="/friends">
+                  <Link className="btn btn-sm map-chip" to="/friends" aria-label={newFollowers ? `친구, 새 팔로워 ${newFollowers}명` : undefined}>
                     친구
+                    {newFollowers > 0 && <span className="count-badge">{newFollowers > 99 ? '99+' : newFollowers}</span>}
                   </Link>
                   <Link className="btn btn-sm map-chip" to="/me">
                     내 정보

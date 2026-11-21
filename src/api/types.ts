@@ -13,13 +13,51 @@ export interface TokenResponse {
 }
 
 export interface MeResponse extends User {
-  stats: { buriedCount: number; openedCount: number; openedByFriendsCount: number };
+  stats: {
+    buriedCount: number;
+    openedCount: number;
+    openedByFriendsCount: number;
+    /** 나를 팔로우한 사람 / 내가 팔로우한 사람 */
+    followerCount: number;
+    followingCount: number;
+    /** 팔로워 목록을 마지막으로 본 뒤 새로 생긴 팔로워 (POST /follows/followers/seen 으로 0) */
+    newFollowerCount: number;
+  };
 }
 
 export interface FollowStatus extends User {
   iFollow: boolean;
   followsMe: boolean;
   friend: boolean;
+}
+
+/** 팔로워·팔로잉 목록의 한 사람 */
+export interface FollowUser extends FollowStatus {
+  /** 팔로워 목록: 상대가 나를, 팔로잉 목록: 내가 상대를 팔로우한 시각 */
+  followedAt: string;
+  /** 팔로워 목록에서만 의미 있음: 마지막으로 본 뒤 새로 생긴 팔로워 */
+  isNew: boolean;
+}
+
+export interface FollowersResponse {
+  followers: FollowUser[];
+  newCount: number;
+}
+
+export interface FollowingResponse {
+  following: FollowUser[];
+  /** 아직 맞팔하지 않은 사람 수 */
+  pendingCount: number;
+}
+
+/** 계정 단위 알림 설정 (기기 푸시 구독과 별개, 기본 모두 켜짐) */
+export interface NotificationSettings {
+  /** 누가 나를 팔로우함 */
+  follow: boolean;
+  /** 친구가 새 추억을 묻음 */
+  buried: boolean;
+  /** 친구가 내 추억을 엶 */
+  opened: boolean;
 }
 
 export type Stage = 'FOG' | 'REVEALED' | 'OPENABLE' | 'OPENED' | 'MINE';

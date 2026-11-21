@@ -5,6 +5,7 @@ import { Empty, ErrorState, Loading } from '../../components/common/States';
 import { Avatar } from '../../components/user/Avatar';
 import type { FollowStatus } from '../../api/types';
 import { useFriends } from './useFriends';
+import { FollowList } from './FollowList';
 import { FriendGroupsSection } from './FriendGroupsSection';
 import { MyQrCard } from './MyQrCard';
 import './friends.css';
@@ -69,25 +70,46 @@ export function FriendsPage() {
       </section>
 
       <section className="stack">
-        <h2 className="label">친구 {f.friends.data ? f.friends.data.length : ''}</h2>
-        {f.friends.loading && !f.friends.data ? (
-          <Loading />
-        ) : f.friends.error ? (
-          <ErrorState error={f.friends.error} onRetry={f.friends.reload} />
-        ) : !f.friends.data?.length ? (
-          <Empty>아직 친구가 없어요. 아이디로 친구를 찾아 팔로우해 보세요.</Empty>
+        <div className="segmented" role="tablist" aria-label="친구 목록">
+          <button role="tab" aria-pressed={f.tab === 'friends'} aria-selected={f.tab === 'friends'} onClick={() => f.selectTab('friends')}>
+            친구 {f.friends.data?.length ?? ''}
+          </button>
+          <button role="tab" aria-pressed={f.tab === 'followers'} aria-selected={f.tab === 'followers'} onClick={() => f.selectTab('followers')}>
+            팔로워 {f.followers.data?.followers.length ?? ''}
+            {f.newFollowerCount > 0 && <span className="count-badge" aria-label={`새 팔로워 ${f.newFollowerCount}명`}>{f.newFollowerCount}</span>}
+          </button>
+          <button role="tab" aria-pressed={f.tab === 'following'} aria-selected={f.tab === 'following'} onClick={() => f.selectTab('following')}>
+            팔로잉 {f.following.data?.following.length ?? ''}
+          </button>
+        </div>
+
+        {f.tab === 'friends' ? (
+          <>
+            <p className="hint">서로 팔로우한 사람이에요. 서로의 추억을 발견할 수 있어요.</p>
+            {f.friends.loading && !f.friends.data ? (
+              <Loading />
+            ) : f.friends.error ? (
+              <ErrorState error={f.friends.error} onRetry={f.friends.reload} />
+            ) : !f.friends.data?.length ? (
+              <Empty>아직 친구가 없어요. 아이디로 친구를 찾아 팔로우해 보세요.</Empty>
+            ) : (
+              <ul className="list">
+                {f.friends.data.map((u) => (
+                  <li key={u.id} className="user-row">
+                    <Avatar user={u} />
+                    <div className="grow">
+                      <strong>{u.nickname}</strong>
+                      <span className="hint">@{u.loginId}</span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        ) : f.tab === 'followers' ? (
+          <FollowList kind="followers" q={f.followers} items={f.followers.data?.followers} f={f} />
         ) : (
-          <ul className="list">
-            {f.friends.data.map((u) => (
-              <li key={u.id} className="user-row">
-                <Avatar user={u} />
-                <div className="grow">
-                  <strong>{u.nickname}</strong>
-                  <span className="hint">@{u.loginId}</span>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <FollowList kind="following" q={f.following} items={f.following.data?.following} f={f} />
         )}
       </section>
 

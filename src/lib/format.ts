@@ -1,7 +1,11 @@
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** "2026.11.21 14:05" — 서버는 UTC ISO 8601, 화면은 브라우저 시간대(한국 시간) */
 export function formatDate(iso: string | undefined | null): string {
   if (!iso) return '';
   const d = new Date(iso);
-  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export function formatDuration(sec: number): string {

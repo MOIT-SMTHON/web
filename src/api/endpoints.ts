@@ -5,12 +5,15 @@ import type {
   CreateCapsuleRequest,
   FileSpec,
   FollowStatus,
+  FollowersResponse,
+  FollowingResponse,
   FriendGroup,
   KnownCapsule,
   LockQuestion,
   MeResponse,
   MyCapsuleItem,
   NearbyResponse,
+  NotificationSettings,
   OpenCapsuleRequest,
   OpenedCapsuleItem,
   PresignedUpload,
@@ -35,6 +38,10 @@ export const meApi = {
     api<MeResponse>('/me', { method: 'PATCH', body: b }),
   capsules: () => api<{ capsules: MyCapsuleItem[] }>('/me/capsules').then((r) => r.capsules),
   opened: () => api<{ capsules: OpenedCapsuleItem[] }>('/me/opened').then((r) => r.capsules),
+  notificationSettings: () => api<NotificationSettings>('/me/notification-settings'),
+  /** 바꿀 칸만 보낸다. 바뀐 전체 설정을 돌려준다 */
+  updateNotificationSettings: (b: Partial<NotificationSettings>) =>
+    api<NotificationSettings>('/me/notification-settings', { method: 'PATCH', body: b }),
 };
 
 export const friendsApi = {
@@ -42,6 +49,12 @@ export const friendsApi = {
   follow: (userId: number) => api<FollowStatus>(`/follows/${userId}`, { method: 'POST' }),
   unfollow: (userId: number) => api<FollowStatus>(`/follows/${userId}`, { method: 'DELETE' }),
   list: () => api<{ friends: User[] }>('/friends').then((r) => r.friends),
+  /** 나를 팔로우한 사람, 최근 순 */
+  followers: () => api<FollowersResponse>('/follows/followers'),
+  /** 내가 팔로우한 사람, 최근 순 */
+  following: () => api<FollowingResponse>('/follows/following'),
+  /** 새 팔로워 수를 0으로 (목록 조회만으로는 안 바뀜) */
+  markFollowersSeen: () => api<void>('/follows/followers/seen', { method: 'POST' }),
 };
 
 /** 자주 쓰는 친구 묶음. 바꾸는 요청도 전체 목록을 돌려준다 */
