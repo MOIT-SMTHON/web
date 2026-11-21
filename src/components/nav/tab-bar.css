@@ -17,6 +17,13 @@
   backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: background 240ms ease, -webkit-backdrop-filter 240ms ease, backdrop-filter 240ms ease;
+}
+/* 홈에서 패널을 끌어올리는 중·펼친 상태: 뒤 내용이 비치도록 조금 더 투명하게 */
+:root[data-sheet-rising] .tab-bar {
+  background: var(--tabbar-bg-rising);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
 }
 .tab-bar-item {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;

@@ -2,8 +2,10 @@
  * 로그인 → 지도 연출 (총 5.9초) — 천천히, 정말 캡슐에서 꺼내는 느낌으로
  * 0.00~0.90s 로그인 화면의 캡슐이 가운데로 천천히 옮겨옴 (JS FLIP), 배경이 로그인 화면과 같은 색으로 덮음
  * 0.90~1.90s 틈 사이 빛이 숨 쉬듯 밝아지고, 캡슐이 한 번 살며시 흔들림
- * 1.90~2.90s 뚜껑이 왼쪽 경첩을 축으로 오른쪽부터 천천히 들려 왼쪽으로 넘어감 (열린 그림과 같은 방향)
- * 2.45~3.70s 틈에서 빛이 확 번짐. 가장 밝은 순간(2.70~2.90s)에 같은 캡슐의 열린 모습으로 바뀜
+ * 1.90~2.70s 뚜껑이 딸깍 들리고 뒤로 살짝 젖혀지며 틈의 빛이 세짐
+ * 2.10~3.50s 빛이 번져 캡슐 전체를 완전히 감쌈 → 가장 밝은 순간(2.52~2.75s)에만 닫힌 모습 ↔ 열린 모습이 바뀜
+ *            (닫힌 그림은 원통, 열린 그림은 둥근 모양이라 둘이 겹쳐 보이면 어색함 → 겹치는 순간을 빛으로 완전히 가림)
+ *            빛이 가라앉으며 열린 캡슐이 살짝 큰 데서 제자리로 드러남
  * 3.10~4.50s 입구 속 빛 위로 사진·핀·티켓이 천천히 떠오름 (아래쪽은 몸통에 가려 진짜 꺼내는 느낌)
  * 4.10~4.90s 별이 반짝, 원본 그림으로 부드럽게 넘어가며 빛이 가라앉음
  * 4.90~5.90s 캡슐이 살짝 다가오며 사라지고, 가운데 구멍이 넓어지며 지도가 드러남
@@ -52,17 +54,17 @@
 .intro-closed {
   width: 100%;
   transform-origin: 50% 95%;
-  animation: intro-sway 1s ease-in-out 1s, intro-fade-out 0.2s linear 2.7s forwards;
+  animation: intro-sway 1s ease-in-out 1s, intro-fade-out 0.12s linear 2.56s forwards;
 }
-/* 뚜껑: 왼쪽 리벳을 경첩 삼아 오른쪽이 들리며 왼쪽으로 넘어감 — 열린 그림의 뚜껑 자리로 이어짐 */
+/* 뚜껑: 왼쪽 뒤 경첩을 축으로 뒤로 젖혀지며 왼쪽 위로 — 열린 그림처럼 입체적으로 */
 .intro-closed .capsule-art-lid {
-  transform-origin: 7% 36%;
-  animation: intro-lid-lift 1s cubic-bezier(0.45, 0, 0.3, 1) 1.9s forwards;
+  transform-origin: 12% 38%;
+  animation: intro-lid-lift 0.85s cubic-bezier(0.45, 0, 0.25, 1) 1.9s forwards;
 }
 .intro-closed .capsule-art-light { animation: intro-breathe 1.9s ease-in-out 0.9s forwards; }
 
 /* ── 열린 캡슐 (같은 캡슐) ───────────────────────── */
-.intro-open { inset: 0; opacity: 0; animation: intro-fade-in 0.2s linear 2.7s forwards, intro-float 1.6s ease-in-out 4.5s, intro-zoom 1s cubic-bezier(0.5, 0, 0.75, 0.3) 4.9s forwards; }
+.intro-open { inset: 0; opacity: 0; animation: intro-open-in 1s cubic-bezier(0.25, 0.8, 0.3, 1) 2.56s forwards, intro-float 1.6s ease-in-out 4.5s, intro-zoom 1s cubic-bezier(0.5, 0, 0.75, 0.3) 4.9s forwards; }
 .intro-open > img, .intro-items-clip { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 
 /* 추억들: 입구 테두리 아래는 잘라서, 안에서 꺼내 올리는 것처럼 */
@@ -80,11 +82,12 @@
 
 /* 빛 번짐: 닫힌 캡슐 → 열린 캡슐로 바뀌는 순간을 통째로 감싼다 */
 .intro-spill {
-  left: -6%; top: -4%; width: 112%; height: 108%;
+  left: -14%; top: -14%; width: 128%; height: 128%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 50%, #ffffff 0%, rgba(255, 250, 232, 0.98) 30%, rgba(255, 228, 160, 0.55) 52%, transparent 70%);
+  /* 가운데는 완전히 불투명 → 캡슐 전체를 가릴 수 있음 */
+  background: radial-gradient(circle at 50% 52%, #fffdf7 0%, #fff8ea 46%, rgba(255, 238, 200, 0.85) 56%, rgba(255, 220, 150, 0.35) 64%, transparent 72%);
   opacity: 0;
-  animation: intro-spill 1.25s ease-in-out 2.45s forwards;
+  animation: intro-spill 1.4s ease-in-out 2.1s forwards;
   pointer-events: none;
 }
 
@@ -101,15 +104,23 @@
   55%  { opacity: 0.35; transform: scale(0.97); }
   100% { opacity: 1; transform: scale(1.15, 1.6); }
 }
+@keyframes intro-open-in {
+  0%   { opacity: 0; transform: scale(1.06); }
+  12%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
 @keyframes intro-lid-lift {
-  from { transform: none; }
-  to   { transform: translateY(-2%) rotate(-34deg); }
+  0%   { transform: perspective(600px) translate(0, 0) rotateZ(0deg) rotateX(0deg); }
+  /* 딸깍: 살짝 들림 */
+  30%  { transform: perspective(600px) translate(0, -3%) rotateZ(-3deg) rotateX(6deg); }
+  /* 뒤로 젖혀지며 열리기 시작 (여기서 빛이 덮음) */
+  100% { transform: perspective(600px) translate(-2%, -8%) rotateZ(-14deg) rotateX(34deg); }
 }
 @keyframes intro-spill {
-  0%   { opacity: 0; transform: scale(0.6); }
-  20%  { opacity: 1; transform: scale(0.95); }
-  36%  { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.12); }
+  0%   { opacity: 0; transform: scale(0.35); }
+  30%  { opacity: 1; transform: scale(1); }
+  46%  { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.1); }
 }
 @keyframes intro-rise {
   0%   { opacity: 0; transform: translateY(22%); }

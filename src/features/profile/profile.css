@@ -12,3 +12,38 @@
 .avatar-btn { position: relative; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--radius-full); }
 .avatar-badge { position: absolute; right: -2px; bottom: -2px; font-size: 14px; background: var(--color-surface-raised); border-radius: var(--radius-full); box-shadow: var(--shadow-sm); width: 22px; height: 22px; display: grid; place-items: center; }
 .self-start { align-self: flex-start; }
+
+/* ── 내가 묻은·연 추억 목록: 한 개씩 떨어진 카드 ───────────────────────── */
+.memory-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.memory-row {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
+  text-decoration: none; color: inherit;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.memory-row:active { transform: scale(0.99); }
+.memory-row-head { display: flex; align-items: center; gap: 12px; }
+.memory-row-thumb { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex: none; }
+.memory-row-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.memory-row-title strong { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memory-row-title span { font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+/* 오른쪽 위 작은 숫자 (이 추억을 연 친구 수) */
+.memory-row-stat { display: inline-flex; align-items: center; gap: 3px; flex: none; align-self: flex-start; font-size: 12px; font-weight: var(--font-weight-bold); color: var(--color-text-faint); font-variant-numeric: tabular-nums; }
+.memory-row-stat--on { color: var(--color-accent-strong); }
+.memory-row-body { margin: 0; font-size: 14px; color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memory-row-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.memory-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-text-muted); font-size: 11px; font-weight: var(--font-weight-bold); }
+.memory-tag--accent { background: var(--color-accent-soft); color: var(--color-accent-strong); }
+
+/* 쪽 넘기기 */
+.pager { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 4px 0; }
+.pager-btn { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--color-surface); color: var(--color-text); display: grid; place-items: center; cursor: pointer; }
+.pager-btn:disabled { opacity: 0.35; cursor: default; }
+.pager-dots { display: flex; gap: 5px; }
+.pager-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0, 0, 0, 0.15); transition: width var(--motion-fast), background var(--motion-fast); }
+.pager-dots i.on { width: 16px; border-radius: 3px; background: var(--color-button); }
+.pager-count { font-size: 12px; color: var(--color-text-muted); font-variant-numeric: tabular-nums; min-width: 34px; text-align: center; }

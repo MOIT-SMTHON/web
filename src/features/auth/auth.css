@@ -41,7 +41,7 @@ body:has(.auth-page) { background: var(--color-surface-raised); }
 }
 
 .auth-wordmark { margin: 0; line-height: 0; }
-.auth-wordmark img { width: min(36vw, 136px); height: auto; filter: grayscale(1); }
+.auth-wordmark img { width: min(36vw, 136px); height: auto; }
 
 .auth-tagline { color: var(--color-text-muted); font-size: var(--font-size-xs); letter-spacing: 0.24em; text-transform: uppercase; }
 .auth-desc { color: var(--color-text-muted); font-size: var(--font-size-sm); }

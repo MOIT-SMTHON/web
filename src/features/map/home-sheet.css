@@ -44,8 +44,10 @@
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--tabbar-space) - 56px), transparent calc(100% - var(--tabbar-space) + 8px));
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--tabbar-space) - 56px), transparent calc(100% - var(--tabbar-space) + 8px));
 }
+.home-sheet--expanded .home-sheet-body::-webkit-scrollbar { display: none; }
 .home-sheet--expanded .home-sheet-body {
   overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  scrollbar-width: none; /* PC에서 스크롤 막대 숨김 (스크롤은 그대로) */
   -webkit-mask-image: none; mask-image: none;
 }
 

@@ -44,6 +44,8 @@ interface Props {
   ownerImageUrl?: string | null;
   /** 묶음 개수 (2 이상이면 숫자 배지) */
   count?: number;
+  /** 묶음 숫자 색: muted = 내 추억·연 추억뿐(회색) / friend = 아직 안 연 친구 추억 포함(검정) / openable = 지금 열 수 있는 추억 포함(주황) */
+  countTone?: 'muted' | 'friend' | 'openable';
   size?: number;
   /** 지도 마커 모양 (아래 꼬리) */
   pin?: boolean;
@@ -60,7 +62,7 @@ function LockGlyph() {
   );
 }
 
-export function CapsuleIcon({ state, mine, ownerName, ownerImageUrl, count, size, pin, onClick, title }: Props) {
+export function CapsuleIcon({ state, mine, ownerName, ownerImageUrl, count, countTone = 'friend', size, pin, onClick, title }: Props) {
   const label = title ?? (mine ? '내가 묻은 추억' : LABEL[state]);
   const style = size ? ({ '--capsule-icon-size': `${size}px` } as CSSProperties) : undefined;
   const Tag = onClick ? 'button' : 'span';
@@ -84,7 +86,7 @@ export function CapsuleIcon({ state, mine, ownerName, ownerImageUrl, count, size
         </span>
       )}
       {open && !mine && ownerImageUrl && <img className="capsule-icon-avatar" src={ownerImageUrl} alt="" title={ownerName} />}
-      {count && count > 1 ? <span className="capsule-icon-count">{count}</span> : null}
+      {count && count > 1 ? <span className={`capsule-icon-count capsule-icon-count--${countTone}`}>{count}</span> : null}
     </Tag>
   );
 }

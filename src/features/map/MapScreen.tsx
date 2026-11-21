@@ -21,6 +21,7 @@ import type { MapCapsule } from './useMapCapsules';
 import { useMapPage } from './useMapPage';
 import { CapsuleLayer } from './CapsuleLayer';
 import { NavSheet } from './NavSheet';
+import { ClusterCard } from './ClusterCard';
 import { TargetRings } from './TargetRings';
 import './map-screen.css';
 
@@ -50,6 +51,7 @@ export function MapScreen() {
   const [params, setParams] = useSearchParams();
   // 홈 탭을 다시 누르면: 패널이 내려가 있으면 올리고, 올라와 있으면 내려 지도만 보이게
   const sheetSnap = useRef<SheetSnap>('default');
+  const [sheetState, setSheetState] = useState<SheetSnap>('default');
   useEffect(() => {
     const onRepress = () => askSheet(sheetSnap.current === 'collapsed' ? 'default' : 'collapsed');
     window.addEventListener(HOME_TAB_REPRESS, onRepress);
@@ -61,12 +63,20 @@ export function MapScreen() {
   // 지도를 덮는 상단 알림·하단 패널 높이 (가장자리 화살표가 그 밑에 숨지 않게)
   const topRef = useRef<HTMLDivElement>(null);
   const sheetH = useRef(0);
+  const popupRef = useRef<HTMLDivElement>(null);
+  const popupH = useRef(0);
   const [insets, setInsets] = useState({ top: 0, bottom: 0 });
+  const coveredBottom = () => Math.max(sheetH.current, popupH.current);
   useEffect(() => {
-    const ro = new ResizeObserver(() => setInsets((v) => ({ ...v, top: (topRef.current?.getBoundingClientRect().bottom ?? 0) + 4 })));
+    const ro = new ResizeObserver(() => {
+      const pr = popupRef.current?.getBoundingClientRect();
+      popupH.current = pr && pr.height > 0 ? window.innerHeight - pr.top : 0;
+      setInsets({ top: (topRef.current?.getBoundingClientRect().bottom ?? 0) + 4, bottom: coveredBottom() });
+    });
     if (topRef.current) ro.observe(topRef.current);
+    if (popupRef.current) ro.observe(popupRef.current);
     return () => ro.disconnect();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 내 위치 따라가기 (지도가 위치보다 늦게 준비돼도 준비되는 순간 이동하도록 mapReady 포함)
   useEffect(() => {
@@ -112,11 +122,20 @@ export function MapScreen() {
     // 지금 패널 높이만큼 아래 여백을 잡는다
     window.setTimeout(() => {
       const top = (topRef.current?.getBoundingClientRect().bottom ?? 0) + 8;
-      map.setBounds(b, top, 24, sheetH.current + 8, 24);
+      map.setBounds(b, top, 24, coveredBottom() + 8, 24);
     }, 60);
   };
 
   const focus = m.selected ?? m.target;
+  // 묶음을 눌렀을 때 보여 줄 추억들 (하나를 고르면 닫힘)
+  const [clusterIds, setClusterIds] = useState<number[] | null>(null);
+  const clusterItems = clusterIds ? m.capsules.filter((c) => clusterIds.includes(c.id)) : [];
+  useEffect(() => {
+    if (m.selected) {
+      setClusterIds(null);
+      askSheet('collapsed');
+    }
+  }, [m.selected?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = m.capsules.filter((c) => visibleOnMap(c, m.target));
   // 가장자리 화살표: 목표와 열 수 있는 추억만 (나머지는 하단 목록에서)
   const edgeTargets: EdgeTarget[] = m.capsules.filter((c) => c.id === m.target?.id || c.stage === 'OPENABLE').map((c) => ({
@@ -130,6 +149,37 @@ export function MapScreen() {
   const isDemo = m.loc.source === 'demo';
   // 길 안내 카드는 필요할 때만 (따라가는 추억·근처 추억·위치 문제)
   const showNav = !!focus || m.discovering.length > 0 || m.loc.status === 'denied' || m.loc.status === 'unavailable' || !!m.nearbyError || !!m.knownError;
+  // 떠 있는 안내 카드: 패널이 내려가 지도가 보일 때만
+  const showCluster = clusterItems.length > 1;
+  const popupOn = (showNav || showCluster) && sheetState === 'collapsed';
+  const navSummary =
+    m.loc.status === 'denied'
+      ? '위치 권한이 꺼져 있어요'
+      : m.loc.status === 'unavailable'
+        ? '위치를 찾을 수 없어요'
+        : focus?.stage === 'OPENABLE'
+          ? '지금 열 수 있는 추억이 있어요'
+          : m.discovering.length > 0
+            ? `근처에 추억 ${m.discovering.length}개가 있어요`
+            : focus
+              ? '선택한 추억'
+              : '추억 안내';
+  const locateBtn = (
+    <button
+      className={`home-locate${follow ? ' home-locate--on' : ''}`}
+      onClick={() => {
+        setFollow(true);
+        if (m.me && mapRef.current) mapRef.current.panTo(toKakao(m.me));
+      }}
+      aria-label="내 위치로 이동"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="6.5" />
+        <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+        <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
+      </svg>
+    </button>
+  );
 
   return (
     <div className="map-screen">
@@ -160,29 +210,51 @@ export function MapScreen() {
                 </button>
               )}
             </div>
+            <div className={`nav-popup${popupOn ? ' nav-popup--on' : ''}`} ref={popupRef} aria-hidden={!popupOn || undefined}>
+              {popupOn && (
+                <>
+                  <div className="nav-popup-locate">{locateBtn}</div>
+                  {showCluster ? (
+                    <ClusterCard items={clusterItems} onPick={(id) => focusCapsule(id)} onClose={() => setClusterIds(null)} />
+                  ) : (
+                  <NavSheet
+                    status={m.loc.status}
+                    accuracy={m.loc.coords?.accuracy ?? null}
+                    isDemo={isDemo}
+                    demoAllowed={m.loc.demo.allowed}
+                    focus={focus}
+                    focusIsSelection={!!m.selected}
+                    discovering={m.discovering}
+                    onPick={pickTarget}
+                    nearestDistance={m.nearestDistance}
+                    error={m.nearbyError ? m.nearbyError.message : m.knownError ? m.knownError.message : null}
+                    onOpen={(id) => navigate(`/capsules/${id}`)}
+                    onClearSelection={() => m.select(null)}
+                    onRetryLocation={() => m.loc.retry()}
+                    onStepToward={
+                      focus && m.me
+                        ? () => {
+                            setFollow(true);
+                            m.loc.demo.moveTo(moveToward(m.me!, focus.anchor, 50));
+                          }
+                        : undefined
+                    }
+                  />
+                  )}
+                </>
+              )}
+            </div>
             <HomeSheet
               request={sheetReq}
-              onSnapChange={(s) => (sheetSnap.current = s)}
+              onSnapChange={(s) => {
+                sheetSnap.current = s;
+                setSheetState(s);
+              }}
               onHeightChange={(h) => {
                 sheetH.current = h;
-                setInsets((v) => ({ ...v, bottom: h }));
+                setInsets((v) => ({ ...v, bottom: coveredBottom() }));
               }}
-              floating={
-                <button
-                  className={`home-locate${follow ? ' home-locate--on' : ''}`}
-                  onClick={() => {
-                    setFollow(true);
-                    if (m.me && mapRef.current) mapRef.current.panTo(toKakao(m.me));
-                  }}
-                  aria-label="내 위치로 이동"
-                >
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="6.5" />
-                    <circle cx="12" cy="12" r="1.6" fill="currentColor" />
-                    <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" />
-                  </svg>
-                </button>
-              }
+              floating={popupOn ? undefined : locateBtn}
             >
               {/* 1. 사용자 */}
               <div className="home-user">
@@ -199,31 +271,18 @@ export function MapScreen() {
                 </Link>
               </div>
 
-              {/* 길 안내 (따라가는 추억·근처 추억·열기) — 있을 때만 */}
+              {/* 근처 추억·위치 문제가 있으면 한 줄로 알려 주고, 누르면 지도와 안내 카드로 */}
               {showNav && (
-                <NavSheet
-                  status={m.loc.status}
-                  accuracy={m.loc.coords?.accuracy ?? null}
-                  isDemo={isDemo}
-                  demoAllowed={m.loc.demo.allowed}
-                  focus={focus}
-                  focusIsSelection={!!m.selected}
-                  discovering={m.discovering}
-                  onPick={pickTarget}
-                  nearestDistance={m.nearestDistance}
-                  error={m.nearbyError ? m.nearbyError.message : m.knownError ? m.knownError.message : null}
-                  onOpen={(id) => navigate(`/capsules/${id}`)}
-                  onClearSelection={() => m.select(null)}
-                  onRetryLocation={() => m.loc.retry()}
-                  onStepToward={
-                    focus && m.me
-                      ? () => {
-                          setFollow(true);
-                          m.loc.demo.moveTo(moveToward(m.me!, focus.anchor, 50));
-                        }
-                      : undefined
-                  }
-                />
+                <button className="home-nav-row" onClick={() => askSheet('collapsed')}>
+                  <CapsuleIcon state={focus?.state ?? 'fog'} mine={focus?.mine} size={36} />
+                  <span className="home-nav-text">
+                    <strong>{navSummary}</strong>
+                    <span>지도에서 보기</span>
+                  </span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="m9 5 7 7-7 7" />
+                  </svg>
+                </button>
               )}
 
               {/* 2. 추억 묻기 */}
@@ -251,7 +310,15 @@ export function MapScreen() {
             <MyLocationDot source={m.loc.source} />
           </MapOverlay>
         )}
-        <CapsuleLayer capsules={shown} selectedId={focus?.id ?? null} onSelect={(id) => m.select(id)} />
+        <CapsuleLayer
+          capsules={shown}
+          selectedId={focus?.id ?? null}
+          onSelect={(id) => m.select(id)}
+          onCluster={(ids) => {
+            setClusterIds(ids);
+            askSheet('collapsed');
+          }}
+        />
         <EdgeArrows targets={edgeTargets} insetTop={insets.top} insetBottom={insets.bottom} />
       </KakaoMap>
     </div>

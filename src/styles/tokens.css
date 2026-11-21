@@ -63,6 +63,8 @@
   /* 하단 탭 바 */
   --tabbar-h: 60px;
   --tabbar-bg: rgba(250, 250, 250, 0.8);
+  /* 패널을 끌어올렸을 때 (조금 더 투명) */
+  --tabbar-bg-rising: rgba(242, 242, 242, 0.5);
   --tabbar-gap: 12px;
   /* 탭 바가 가리지 않도록 내용 아래에 두는 여백 */
   --tabbar-space: calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-area-inset-bottom) + 20px);

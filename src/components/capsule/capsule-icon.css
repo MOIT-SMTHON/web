@@ -61,6 +61,8 @@ button.capsule-icon { cursor: pointer; }
   border-radius: var(--radius-full); background: var(--color-text); color: #fff; border: 1.5px solid #ffffff;
   font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); line-height: 17px; text-align: center;
 }
+.capsule-icon-count--muted { background: #a1a1a6; }
+.capsule-icon-count--openable { background: var(--capsule-openable); color: var(--color-on-accent); }
 
 @media (prefers-reduced-motion: reduce) {
   .capsule-icon--openable .capsule-icon-img, .capsule-icon--openable::before { animation: none; }

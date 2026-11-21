@@ -61,6 +61,15 @@ export function HomeSheet({ children, floating, request, onHeightChange, onSnapC
     onSnapChange?.(snap);
   }, [snap]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // 패널을 위로 끌기 시작했거나 펼쳐져 있으면 탭 바를 조금 더 투명하게 (tab-bar.css가 이 표시를 본다)
+  const rising = snap === 'expanded' || (dragH != null && dragH > H[snap]);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (rising) root.dataset.sheetRising = '';
+    else delete root.dataset.sheetRising;
+  }, [rising]);
+  useEffect(() => () => void delete document.documentElement.dataset.sheetRising, []);
+
   useEffect(() => {
     if (request) setSnap(request.snap);
   }, [request?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
