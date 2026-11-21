@@ -82,6 +82,7 @@ export function KakaoMap({ initialCenter, initialLevel = 4, onReady, onClick, on
       start = null;
     };
     const down = (e: PointerEvent) => {
+      if (!handlers.current.onLongPress) return; // 길게 누르기를 쓰지 않는 지도
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (!e.isPrimary) {
         clear(); // 두 손가락(확대) 중엔 취소

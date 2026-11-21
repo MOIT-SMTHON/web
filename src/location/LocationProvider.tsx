@@ -9,6 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { isInApp, subscribeAppMessages } from '../native/bridge';
 import { storage } from '../lib/storage';
 import { DEMO_ACCURACY_M } from '../lib/stages';
+import { demoAllowed } from '../lib/demoAccess';
 import type { Coords, LatLng, LocationSource, LocationStatus } from './types';
 
 interface LocationValue {
@@ -19,6 +20,8 @@ interface LocationValue {
   /** 실제 기기 위치 (데모 중에도 계속 갱신) */
   realCoords: Coords | null;
   demo: {
+    /** `?demo=1`로 데모 기능을 연 기기인지 (아니면 데모 UI를 숨김) */
+    allowed: boolean;
     enabled: boolean;
     setEnabled(on: boolean): void;
     /** 가상 위치로 이동 (데모 모드가 꺼져 있으면 켠다) */
@@ -37,7 +40,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const [realCoords, setRealCoords] = useState<Coords | null>(null);
   const [realSource, setRealSource] = useState<LocationSource | null>(null);
   const [status, setStatus] = useState<LocationStatus>('locating');
-  const [demoEnabled, setDemoEnabledState] = useState<boolean>(() => storage.get('demo.enabled', false));
+  const [demoEnabled, setDemoEnabledState] = useState<boolean>(() => demoAllowed && storage.get('demo.enabled', false));
   const [demoPos, setDemoPos] = useState<LatLng | null>(() => storage.get<LatLng | null>('demo.position', null));
   const [attempt, setAttempt] = useState(0);
 
@@ -77,6 +80,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, [attempt]);
 
   const setEnabled = useCallback((on: boolean) => {
+    if (on && !demoAllowed) return;
     setDemoEnabledState(on);
     storage.set('demo.enabled', on);
   }, []);
@@ -105,7 +109,7 @@ export function LocationProvider({ children }: { children: ReactNode }) {
       source: useDemo ? 'demo' : realSource,
       status: useDemo ? 'ok' : status,
       realCoords,
-      demo: { enabled: demoEnabled, setEnabled, moveTo, reset, position: demoPos },
+      demo: { allowed: demoAllowed, enabled: demoEnabled, setEnabled, moveTo, reset, position: demoPos },
       retry: () => setAttempt((n) => n + 1),
     };
   }, [demoEnabled, demoPos, realCoords, realSource, status, setEnabled, moveTo, reset]);

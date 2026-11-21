@@ -12,6 +12,8 @@ interface Props {
   status: LocationStatus;
   accuracy: number | null;
   isDemo: boolean;
+  /** 데모 기능을 연 기기인지 (`?demo=1`) — 아니면 데모 안내 문구를 숨김 */
+  demoAllowed: boolean;
   /** 안내 대상(가장 가까운 발견 중 캡슐) 또는 사용자가 누른 캡슐 */
   focus: MapCapsule | null;
   focusIsSelection: boolean;
@@ -57,14 +59,14 @@ export function ProgressBar({ distance }: { distance: number }) {
   );
 }
 
-export function NavSheet({ status, accuracy, isDemo, focus, focusIsSelection, nearestDistance, error, onOpen, onClearSelection, onRetryLocation, onStepToward }: Props) {
+export function NavSheet({ status, accuracy, isDemo, demoAllowed, focus, focusIsSelection, nearestDistance, error, onOpen, onClearSelection, onRetryLocation, onStepToward }: Props) {
   if (status === 'denied' || status === 'unavailable') {
     return (
       <div className="nav-sheet">
         <p className="nav-title">{status === 'denied' ? '위치 권한이 꺼져 있어요' : '위치를 찾을 수 없어요'}</p>
         <p className="muted">
-          {status === 'denied' ? '브라우저 설정에서 위치 권한을 허용해 주세요.' : '실외로 나가거나 잠시 뒤 다시 시도해 주세요.'} 테스트 중이라면 지도를 길게 눌러 가상 위치를 쓸 수
-          있어요.
+          {status === 'denied' ? '브라우저 설정에서 위치 권한을 허용해 주세요.' : '실외로 나가거나 잠시 뒤 다시 시도해 주세요.'}
+          {demoAllowed && ' 테스트 중이라면 지도를 길게 눌러 가상 위치를 쓸 수 있어요.'}
         </p>
         <button className="btn btn-sm" onClick={onRetryLocation}>
           다시 시도
@@ -76,7 +78,7 @@ export function NavSheet({ status, accuracy, isDemo, focus, focusIsSelection, ne
     return (
       <div className="nav-sheet">
         <p className="nav-title">내 위치를 찾는 중…</p>
-        <p className="hint">지도를 길게 누르면 가상 위치(데모 모드)로 바로 시작할 수 있어요</p>
+        {demoAllowed && <p className="hint">지도를 길게 누르면 가상 위치(데모 모드)로 바로 시작할 수 있어요</p>}
       </div>
     );
   }

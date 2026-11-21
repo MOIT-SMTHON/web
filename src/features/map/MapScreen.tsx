@@ -93,10 +93,14 @@ export function MapScreen() {
           setMapReady(true);
         }}
         onDragStart={() => setFollow(false)}
-        onLongPress={(p) => {
-          m.loc.demo.moveTo(p);
-          setDemoHint(false);
-        }}
+        onLongPress={
+          m.loc.demo.allowed
+            ? (p) => {
+                m.loc.demo.moveTo(p);
+                setDemoHint(false);
+              }
+            : undefined
+        }
         overlayUi={
           <>
             <div className="map-top">
@@ -115,10 +119,12 @@ export function MapScreen() {
                       끄기
                     </button>
                   </div>
-                ) : (
+                ) : m.loc.demo.allowed ? (
                   <button className="btn btn-sm map-chip" onClick={() => setDemoHint((v) => !v)}>
                     데모
                   </button>
+                ) : (
+                  <span />
                 )}
                 <div className="row">
                   <Link className="btn btn-sm map-chip" to="/friends">
@@ -172,6 +178,7 @@ export function MapScreen() {
                 status={m.loc.status}
                 accuracy={m.loc.coords?.accuracy ?? null}
                 isDemo={isDemo}
+                demoAllowed={m.loc.demo.allowed}
                 focus={focus}
                 focusIsSelection={!!m.selected}
                 nearestDistance={m.nearestDistance}

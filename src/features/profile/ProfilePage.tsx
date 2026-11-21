@@ -118,15 +118,17 @@ export function ProfilePage() {
       )}
 
       <section className="card">
-        <div className="row-between">
-          <div className="stack" style={{ gap: 0 }}>
-            <strong>테스트·데모 모드</strong>
-            <span className="hint">지도를 길게 눌러 가상 위치로 이동해요 (걷지 않고 400→200→100m 확인)</span>
+        {loc.demo.allowed && (
+          <div className="row-between">
+            <div className="stack" style={{ gap: 0 }}>
+              <strong>테스트·데모 모드</strong>
+              <span className="hint">지도를 길게 눌러 가상 위치로 이동해요 (걷지 않고 400→200→100m 확인)</span>
+            </div>
+            <button className="btn btn-sm" aria-pressed={loc.demo.enabled} onClick={() => loc.demo.setEnabled(!loc.demo.enabled)}>
+              {loc.demo.enabled ? '끄기' : '켜기'}
+            </button>
           </div>
-          <button className="btn btn-sm" aria-pressed={loc.demo.enabled} onClick={() => loc.demo.setEnabled(!loc.demo.enabled)}>
-            {loc.demo.enabled ? '끄기' : '켜기'}
-          </button>
-        </div>
+        )}
         <Link className="btn btn-sm" to="/permissions">
           권한 안내 다시 보기
         </Link>

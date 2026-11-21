@@ -61,6 +61,14 @@ try {
   await sleep(1500);
   check(await A.evaluate(() => !!window.kakao?.maps), '카카오맵 로드 (localhost:5173 도메인)');
   check(!!(await A.$('.me-dot')), '내 위치 점 표시');
+  // ?demo=1 없이 들어온 A에게는 데모 기능이 안 보이고, 길게 눌러도 안 켜짐
+  const demoChipA = await A.evaluate(() => [...document.querySelectorAll('.map-top button')].some((b) => b.textContent.trim() === '데모'));
+  {
+    const r = await A.$eval('.kmap-canvas', (e) => { const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2 + 40, y: b.top + b.height / 2 - 60 }; });
+    await A.mouse.move(r.x, r.y); await A.mouse.down(); await sleep(900); await A.mouse.up();
+  }
+  await sleep(300);
+  check(!demoChipA && !(await A.$('.demo-bar')), '?demo=1 없이: 데모 버튼 없음, 길게 눌러도 데모 모드 안 켜짐');
   await shot(A, '02-map-A');
 
   // ---- B: API 가입, 서로 팔로우 ----
@@ -122,7 +130,9 @@ try {
   // ---- B: 발견 (실제 위치 350m → 데모 모드로 다가가기) ----
   log('[B] 발견');
   const B = await newPage(north(450));
-  await B.goto(`${APP}/login`, { waitUntil: 'networkidle0' });
+  // B는 시연 폰: ?demo=1로 열어 데모 기능을 켬 (주소창에서 파라미터는 바로 지워짐)
+  await B.goto(`${APP}/login?demo=1`, { waitUntil: 'networkidle0' });
+  check(await B.evaluate(() => !location.search.includes('demo')), '?demo=1은 주소창에서 지워짐');
   await B.type('#loginId', idB); await B.type('#password', PW);
   await clickText(B, 'button', '로그인');
   await B.waitForSelector('.kmap-canvas > div', { timeout: 15000 });
@@ -152,9 +162,15 @@ try {
   check(!!arrow && !arrow.startsWith('hidden'), `화면 밖 캡슐 → 가장자리 화살표가 보임 "${arrow}"`);
   await shot(B, '07b-edge-arrow');
   await clickText(B, 'button', '내 위치');
-  // 지도 이동 애니메이션이 끝나야 화살표가 다시 계산됨 → 고정 대기 대신 최대 5초 기다림
-  const gone = await B.waitForFunction(() => !document.querySelector('.edge-arrow'), { timeout: 5000 }).then(() => true, () => false);
-  check(gone, '[내 위치] → 다시 따라가기, 화살표 사라짐');
+  // [내 위치] → 따라가기 켜지고 지도가 내 위치로 돌아옴 (내 위치 점이 지도 가운데).
+  // 화살표가 사라지는지는 보지 않음: 안개 원 중심이 일부러 어긋나 있어 캡슐이 하단 시트 밑이면 화살표가 남는 게 정상
+  const recentered = await B.waitForFunction(() => {
+    const c = document.querySelector('.kmap-canvas')?.getBoundingClientRect();
+    const d = document.querySelector('.me-dot')?.getBoundingClientRect();
+    if (!c || !d) return false;
+    return Math.hypot(d.left + d.width / 2 - (c.left + c.width / 2), d.top + d.height / 2 - (c.top + c.height / 2)) < 30;
+  }, { timeout: 5000 }).then(() => true, () => false);
+  check(recentered && !!(await B.$('.map-fab--on')), '[내 위치] → 따라가기 켜짐, 지도가 내 위치로 돌아옴');
   // 길게 눌러 데모 모드 켜기 (화면 가운데 = 내 위치)
   await B.mouse.move(195, 422); await B.mouse.down(); await sleep(800); await B.mouse.up();
   await sleep(500);
