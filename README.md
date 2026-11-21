@@ -66,7 +66,7 @@ Cloudflare 대시보드 → **Workers & Pages → Create → Import a repository
 | API token | 새로 만들기 권장 (다른 프로젝트 토큰 재사용하지 않기) |
 | **Build** 변수 | `VITE_API_BASE_URL`, `VITE_KAKAO_JS_KEY` — 값은 로컬 `.env`와 같게 |
 
-- 배포 주소: `https://moit.<계정 workers.dev 서브도메인>.workers.dev`
+- 배포 주소: **https://moit.smthon.workers.dev**
 - Node 버전은 레포의 `.node-version`(22)을 읽습니다. Vite 8은 Node 20.19+ / 22.12+ 필요.
 - **`VITE_` 변수는 "빌드" 변수여야 합니다.** 빌드할 때 JS에 박히기 때문에, Worker 런타임 변수(Settings → Variables and Secrets)에만 넣으면 **반영되지 않습니다**. 첫 배포 후 지도가 안 뜨고 콘솔에 "VITE_KAKAO_JS_KEY가 비어 있어요"가 보이면 **Settings → Build → Variables and secrets**에 넣고 다시 배포하세요.
 - 변수 값을 바꾸면 다시 배포해야 반영됩니다.
@@ -74,7 +74,7 @@ Cloudflare 대시보드 → **Workers & Pages → Create → Import a repository
 
 ### 배포 주소 등록 (세 곳 모두)
 
-첫 배포가 끝나면 나온 `https://moit.<서브도메인>.workers.dev` 주소를 세 곳에 추가해야 지도·로그인·업로드가 동작합니다.
+배포 주소 `https://moit.smthon.workers.dev`는 세 곳에 모두 등록돼 있습니다(2026-11-21 확인). 커스텀 도메인 등 주소가 늘면 세 곳에 똑같이 추가하세요.
 
 | 어디 | 무엇 |
 |---|---|
@@ -206,6 +206,7 @@ scripts/
   - 동영상: 3초 MP4 선택 → 길이 읽기 → R2 업로드 → 묻기 → 재생 메타데이터 로드
   - 앱 메시지 규약: `ready`, 로그인 시 `auth(token)`, `location` 메시지로 위치(브라우저 geolocation 안 씀), 잘못된 메시지 무시, `openCapsule` → 지도 이동·선택(다른 화면에 있을 때도), 로그아웃 시 `auth(null)`
 - `npm run preview`(4173)에서도 `APP_URL=http://localhost:4173`으로 `test:ui` 세 묶음 모두 통과 (프록시 없이 백엔드·R2 직접)
+- **배포 주소**(`APP_URL=https://moit.smthon.workers.dev`)에서 `test:ui` 세 묶음 모두 통과: 카카오맵 로드, 백엔드·R2 CORS, 가입 → 묻기 → 발견 → 열기, 동영상 업로드·재생, 앱 메시지 규약
 - `npm run test:voice` — Chrome 창 + 실제 마이크: 녹음 → 미리듣기 → 담기 → R2 업로드 → 묻기 → 추억 카드 재생
 
 ### 확인하지 못한 것 (실기기 필요)
@@ -216,7 +217,7 @@ scripts/
 
 ## 남은 일 · TODO
 
-- [ ] Cloudflare Workers 첫 배포 → `workers.dev` 주소를 카카오·백엔드 CORS·R2 CORS에 추가 (위 "배포" 참고)
+- [x] Cloudflare Workers 배포 (https://moit.smthon.workers.dev), 카카오·백엔드 CORS·R2 CORS 등록
 - [ ] 아이폰은 HTTPS에서만 위치·카메라·마이크가 동작 → 배포 주소로 테스트
 - [ ] 4단계 디자인: 토큰 값, 캡슐 아이콘 4종, 애니메이션(묻히기·단계 변화·흔들림·열리기), 빈 상태·권한 거부 화면
 - [ ] PWA 아이콘은 임시(`scripts/make-icons.mjs`가 만든 단색 아이콘)

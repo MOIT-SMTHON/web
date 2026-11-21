@@ -152,8 +152,9 @@ try {
   check(!!arrow && !arrow.startsWith('hidden'), `화면 밖 캡슐 → 가장자리 화살표가 보임 "${arrow}"`);
   await shot(B, '07b-edge-arrow');
   await clickText(B, 'button', '내 위치');
-  await sleep(1200);
-  check(!(await B.$('.edge-arrow')), '[내 위치] → 다시 따라가기, 화살표 사라짐');
+  // 지도 이동 애니메이션이 끝나야 화살표가 다시 계산됨 → 고정 대기 대신 최대 5초 기다림
+  const gone = await B.waitForFunction(() => !document.querySelector('.edge-arrow'), { timeout: 5000 }).then(() => true, () => false);
+  check(gone, '[내 위치] → 다시 따라가기, 화살표 사라짐');
   // 길게 눌러 데모 모드 켜기 (화면 가운데 = 내 위치)
   await B.mouse.move(195, 422); await B.mouse.down(); await sleep(800); await B.mouse.up();
   await sleep(500);

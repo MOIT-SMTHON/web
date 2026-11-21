@@ -31,8 +31,8 @@
 
 ## 5. 배포 전에 (2단계)
 
-- [ ] Cloudflare Workers에 레포 연결: Project name `moit`, 빌드 `npm run build`, **빌드** 변수 `VITE_API_BASE_URL`·`VITE_KAKAO_JS_KEY` (README "배포 (Cloudflare Workers)")
-- [ ] `https://moit.<서브도메인>.workers.dev`를 **카카오 사이트 도메인 · 백엔드 `CORS_ALLOWED_ORIGINS` · R2 버킷 CORS(PUT·GET)** 세 곳에 추가 — `CORS_ALLOWED_ORIGINS`는 따옴표 없이 쉼표로만
+- [x] Cloudflare Workers에 레포 연결: Project name `moit`, 빌드 `npm run build`, **빌드** 변수 `VITE_API_BASE_URL`·`VITE_KAKAO_JS_KEY` (README "배포 (Cloudflare Workers)")
+- [x] `https://moit.smthon.workers.dev`를 **카카오 사이트 도메인 · 백엔드 `CORS_ALLOWED_ORIGINS` · R2 버킷 CORS(PUT·GET)** 세 곳에 추가 — `CORS_ALLOWED_ORIGINS`는 따옴표 없이 쉼표로만
 - [ ] 폰(HTTPS 배포 주소)에서 **음성 녹음** 확인 — PC Chrome에서는 `npm run test:voice`로 확인함
 - [ ] 아이폰에서 찍은 사진(HEIC)·동영상·음성이 안드로이드에서, 반대로도 재생되는지
 - [ ] 앱 껍데기 담당에게 README의 "웹 ↔ 앱 메시지 규약" 표 전달
