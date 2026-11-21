@@ -1,0 +1,47 @@
+/* 떠 있는 알약 탭 바 — 회색 유리 + 선택한 탭만 둥근 회색 배경 (지도 앱 하단 바처럼) */
+.tab-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-gap));
+  transform: translateX(-50%);
+  z-index: calc(var(--z-modal) - 1);
+  width: 88vw;
+  max-width: 360px;
+  height: var(--tabbar-h);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 5px;
+  border-radius: var(--radius-full);
+  background: var(--tabbar-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  transition: background 240ms ease, -webkit-backdrop-filter 240ms ease, backdrop-filter 240ms ease;
+}
+/* 홈에서 패널을 끌어올리는 중·펼친 상태: 뒤 내용이 비치도록 조금 더 투명하게 */
+:root[data-sheet-rising] .tab-bar {
+  background: var(--tabbar-bg-rising);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  backdrop-filter: blur(14px) saturate(180%);
+}
+.tab-bar-item {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 44px; height: 100%;
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: 10px; font-weight: var(--font-weight-bold); letter-spacing: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--motion-fast);
+}
+.tab-bar-item--on { color: var(--color-text); background: rgba(0, 0, 0, 0.05); }
+.tab-bar-item:active { background: rgba(0, 0, 0, 0.04); }
+.tab-bar-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -4px; border-radius: var(--radius-full); }
+
+/* 탭 바가 있는 화면: 내용 끝이 탭 바에 가리지 않게 */
+.tab-layout .page { padding-bottom: var(--tabbar-space); }
+/* 추억 묻기의 아래 고정 버튼은 탭 바 바로 위에 */
+.tab-layout .bury-submit { bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-area-inset-bottom)); padding-bottom: var(--space-3); }
+.tab-bar-item { position: relative; }
+.tab-bar-badge { position: absolute; top: 4px; left: 50%; margin: 0 0 0 6px; }

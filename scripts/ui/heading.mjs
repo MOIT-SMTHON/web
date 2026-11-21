@@ -121,7 +121,8 @@ try {
     await page.evaluate(() => { window.__hidden = false; document.dispatchEvent(new Event('visibilitychange')); });
     await sleep(300);
     check((await page.evaluate(() => window.__listeners.deviceorientation)) > 0, '다시 보이면 다시 들음');
-    await page.click('a.map-profile');
+    await page.waitForFunction(() => !document.querySelector('.capsule-intro'), { timeout: 10000 }); // 로그인 연출이 끝난 뒤
+  await page.click('a.tab-bar-item[href="/me"]');
     await page.waitForFunction(() => location.pathname === '/me');
     await sleep(300);
     const away = await page.evaluate(() => ({ ...window.__listeners }));
@@ -191,6 +192,7 @@ try {
     await page.waitForSelector('.map-fab--compass', { timeout: 5000 }).catch(() => {});
     check(!!(await page.$('.map-fab--compass')), '허용 전: "방향 켜기" 버튼');
     await page.screenshot({ path: `${OUT}/hd-04-ios-button.png` });
+    await page.waitForFunction(() => !document.querySelector('.capsule-intro'), { timeout: 10000 }); // 로그인 연출이 끝난 뒤
     await page.click('.map-fab--compass');
     await sleep(300);
     check((await page.evaluate(() => window.__asked)) === 1, '버튼을 누르면 권한 요청');

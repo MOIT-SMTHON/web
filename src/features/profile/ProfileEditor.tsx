@@ -111,7 +111,7 @@ export function ProfileEditor({ me, onChange }: { me: MeResponse; onChange(m: Me
         </div>
         {!editingName && (
           <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setNickname(me.nickname); setEditingName(true); }}>
-            닉네임
+            닉네임 수정
           </button>
         )}
       </div>

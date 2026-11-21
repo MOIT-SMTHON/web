@@ -10,8 +10,8 @@
 .edge-arrow {
   position: absolute; transform: translate(-50%, -50%); pointer-events: auto;
   display: flex; flex-direction: column; align-items: center; gap: 0;
-  border: 0; background: var(--color-surface-raised); border-radius: var(--radius-md); box-shadow: var(--shadow-md);
-  padding: var(--space-1) var(--space-2); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); cursor: pointer;
+  border: 0; background: var(--color-surface-raised); border-radius: var(--radius-full); box-shadow: var(--shadow-md);
+  padding: var(--space-1) var(--space-3); font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); cursor: pointer;
 }
 .edge-arrow-head { display: inline-block; font-size: var(--font-size-sm); line-height: 1; }
 .edge-arrow--fog { color: var(--capsule-fog); }

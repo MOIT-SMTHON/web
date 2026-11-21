@@ -1,12 +1,15 @@
 /**
- * 캡슐 아이콘 — 상태 4가지(안개 / 잠김 / 열 수 있음 / 열림)를 받는 컴포넌트 하나.
- * 지도 CustomOverlay, 목록, 열기 화면에서 모두 이 컴포넌트를 쓴다.
- * 색만이 아니라 모양으로도 구분한다 (햇빛 아래서도 읽히게):
- *   안개 = 점선 원 + "?" / 잠김 = 둥근 사각 + 자물쇠 / 열 수 있음 = 빛나는 육각 + 흔들림 / 열림 = 원 + 보낸 사람 이니셜
- * 디자인 단계에서는 이 파일의 SVG와 capsule-icon.css만 바꾼다.
+ * 캡슐 아이콘 — 지도 마커, 목록, 알림 배너, 열기 화면에서 모두 이 컴포넌트를 쓴다.
+ * 흰 원 안에 타임캡슐 그림:
+ *   열기 전(안개·잠김·열 수 있음) = 닫힌 타임캡슐 / 열고 난 뒤(내가 연 것·내가 묻은 것) = 열린 타임캡슐
+ * 상태는 그림 + 작은 표시로도 구분한다 (햇빛 아래서도 읽히게):
+ *   안개 = 흐릿한 닫힌 캡슐 + "?" / 잠김 = 닫힌 캡슐 + 자물쇠 / 열 수 있음 = 주황 테두리 + 흔들림 / 열림 = 열린 캡슐
+ * pin: 지도 마커용 — 아래 꼬리가 붙고, 꼬리 끝이 그 자리를 가리킨다 (MapOverlay yAnchor=1)
  */
 import type { CSSProperties } from 'react';
 import type { Stage } from '../../api/types';
+import closedImg from '../../assets/capsule-icon-closed.webp';
+import openImg from '../../assets/capsule-icon-open.webp';
 import './capsule-icon.css';
 
 export type CapsuleState = 'fog' | 'locked' | 'openable' | 'opened';
@@ -34,64 +37,56 @@ const LABEL: Record<CapsuleState, string> = {
 
 interface Props {
   state: CapsuleState;
-  /** 내가 묻은 캡슐 (열림 상태에서 배지) */
+  /** 내가 묻은 캡슐 */
   mine?: boolean;
-  /** 열림: 보낸 사람 표시 (닉네임 첫 글자 또는 프로필 사진) */
+  /** 열림: 보낸 사람 (프로필 사진이 있으면 작은 배지로) */
   ownerName?: string;
   ownerImageUrl?: string | null;
   /** 묶음 개수 (2 이상이면 숫자 배지) */
   count?: number;
+  /** 묶음 숫자 색: muted = 내 추억·연 추억뿐(회색) / friend = 아직 안 연 친구 추억 포함(검정) / openable = 지금 열 수 있는 추억 포함(주황) */
+  countTone?: 'muted' | 'friend' | 'openable';
   size?: number;
+  /** 지도 마커 모양 (아래 꼬리) */
+  pin?: boolean;
   onClick?(): void;
   title?: string;
 }
 
-export function CapsuleIcon({ state, mine, ownerName, ownerImageUrl, count, size, onClick, title }: Props) {
+function LockGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <rect x="3.5" y="7" width="9" height="6.5" rx="1.6" fill="currentColor" />
+      <path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function CapsuleIcon({ state, mine, ownerName, ownerImageUrl, count, countTone = 'friend', size, pin, onClick, title }: Props) {
   const label = title ?? (mine ? '내가 묻은 추억' : LABEL[state]);
   const style = size ? ({ '--capsule-icon-size': `${size}px` } as CSSProperties) : undefined;
   const Tag = onClick ? 'button' : 'span';
+  const open = state === 'opened';
   return (
     <Tag
-      className={`capsule-icon capsule-icon--${state}${mine ? ' capsule-icon--mine' : ''}`}
+      className={`capsule-icon capsule-icon--${state}${mine ? ' capsule-icon--mine' : ''}${pin ? ' capsule-icon--pin' : ''}`}
       style={style}
       onClick={onClick}
       aria-label={label}
       title={label}
       {...(onClick ? { type: 'button' as const } : {})}
     >
-      <svg viewBox="0 0 40 40" className="capsule-icon-shape" aria-hidden>
-        {state === 'fog' && (
-          <>
-            <circle cx="20" cy="20" r="17" className="ci-fill" strokeDasharray="4 3" />
-            <text x="20" y="26.5" textAnchor="middle" className="ci-glyph">?</text>
-          </>
-        )}
-        {state === 'locked' && (
-          <>
-            <rect x="4" y="4" width="32" height="32" rx="9" className="ci-fill" />
-            <rect x="13" y="19" width="14" height="10" rx="2" className="ci-glyph-shape" />
-            <path d="M16 19v-3a4 4 0 0 1 8 0v3" className="ci-glyph-line" />
-          </>
-        )}
-        {state === 'openable' && (
-          <>
-            <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" className="ci-fill" />
-            <path d="M14 21l4 4 8-9" className="ci-glyph-line" />
-          </>
-        )}
-        {state === 'opened' && (
-          <>
-            <circle cx="20" cy="20" r="17" className="ci-fill" />
-            {!ownerImageUrl && (
-              <text x="20" y="26" textAnchor="middle" className="ci-glyph ci-glyph--initial">
-                {(ownerName ?? '').trim().slice(0, 1) || '♥'}
-              </text>
-            )}
-          </>
-        )}
-      </svg>
-      {state === 'opened' && ownerImageUrl && <img className="capsule-icon-avatar" src={ownerImageUrl} alt="" />}
-      {count && count > 1 ? <span className="capsule-icon-count">{count}</span> : null}
+      <span className="capsule-icon-bubble">
+        <img className="capsule-icon-img" src={open ? openImg : closedImg} alt="" draggable={false} />
+      </span>
+      {state === 'fog' && <span className="capsule-icon-badge capsule-icon-badge--fog">?</span>}
+      {state === 'locked' && (
+        <span className="capsule-icon-badge capsule-icon-badge--lock">
+          <LockGlyph />
+        </span>
+      )}
+      {open && !mine && ownerImageUrl && <img className="capsule-icon-avatar" src={ownerImageUrl} alt="" title={ownerName} />}
+      {count && count > 1 ? <span className={`capsule-icon-count capsule-icon-count--${countTone}`}>{count}</span> : null}
     </Tag>
   );
 }

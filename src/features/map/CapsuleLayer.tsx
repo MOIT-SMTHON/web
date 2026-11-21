@@ -1,6 +1,6 @@
 /**
  * 지도에 보일 캡슐 아이콘을 그린다 (어떤 캡슐을 보일지는 MapScreen이 정함).
- * 가까운 아이콘은 개수 묶음으로 표시하고, 묶음을 누르면 확대한다. 원은 TargetRings가 그린다.
+ * 가까운 아이콘은 개수 묶음으로 표시하고, 묶음을 누르면 그 자리의 추억 목록(ClusterCard)을 띄운다. 원은 TargetRings가 그린다.
  */
 import { useMemo, useState } from 'react';
 import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
@@ -16,7 +16,22 @@ interface Group {
   items: MapCapsule[];
 }
 
-export function CapsuleLayer({ capsules, selectedId, onSelect }: { capsules: MapCapsule[]; selectedId: number | null; onSelect(id: number): void }) {
+/** 묶음 숫자 색: 지금 열 수 있음(주황) > 아직 안 연 친구 추억(검정) > 내 추억·연 추억뿐(회색) */
+function clusterTone(items: MapCapsule[]): 'muted' | 'friend' | 'openable' {
+  if (items.some((c) => c.stage === 'OPENABLE')) return 'openable';
+  if (items.some((c) => c.stage === 'FOG' || c.stage === 'REVEALED')) return 'friend';
+  return 'muted';
+}
+
+interface LayerProps {
+  capsules: MapCapsule[];
+  selectedId: number | null;
+  onSelect(id: number): void;
+  /** 묶음을 눌렀을 때: 그 자리의 추억 목록을 보여 준다 */
+  onCluster(ids: number[]): void;
+}
+
+export function CapsuleLayer({ capsules, selectedId, onSelect, onCluster }: LayerProps) {
   const map = useKakaoMapInstance();
   const [level, setLevel] = useState(() => map?.getLevel() ?? 4);
   useMapEvent('zoom_changed', () => map && setLevel(map.getLevel()));
@@ -46,13 +61,14 @@ export function CapsuleLayer({ capsules, selectedId, onSelect }: { capsules: Map
         if (g.items.length === 1) {
           const c = g.items[0];
           return (
-            <MapOverlay key={g.key} position={c.anchor} zIndex={(Z[c.state] ?? 1) + (c.id === selectedId ? 10 : 0)}>
+            <MapOverlay key={g.key} position={c.anchor} yAnchor={1} zIndex={(Z[c.state] ?? 1) + (c.id === selectedId ? 10 : 0)}>
               <CapsuleIcon
                 state={c.state}
                 mine={c.mine}
                 ownerName={c.owner?.nickname}
                 ownerImageUrl={c.owner?.profileImageUrl}
-                size={c.id === selectedId ? 52 : undefined}
+                size={c.id === selectedId ? 56 : 46}
+                pin
                 onClick={() => onSelect(c.id)}
               />
             </MapOverlay>
@@ -65,19 +81,17 @@ export function CapsuleLayer({ capsules, selectedId, onSelect }: { capsules: Map
           lng: g.items.reduce((s, i) => s + i.anchor.lng, 0) / g.items.length,
         };
         return (
-          <MapOverlay key={g.key} position={center} zIndex={8}>
+          <MapOverlay key={g.key} position={center} yAnchor={1} zIndex={8}>
             <CapsuleIcon
               state={top.state}
               mine={top.mine}
               ownerName={top.owner?.nickname}
               count={g.items.length}
-              title={`추억 ${g.items.length}개 묶음 — 눌러서 펼치기`}
-              onClick={() => {
-                if (!map) return;
-                const lv = map.getLevel();
-                if (lv > 1) map.setLevel(Math.max(1, lv - 2), { anchor: toKakao(center), animate: true });
-                else onSelect(top.id);
-              }}
+              countTone={clusterTone(g.items)}
+              size={46}
+              pin
+              title={`이 자리의 추억 ${g.items.length}개 — 눌러서 목록 보기`}
+              onClick={() => onCluster(g.items.map((i) => i.id))}
             />
           </MapOverlay>
         );

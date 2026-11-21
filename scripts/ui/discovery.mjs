@@ -3,7 +3,7 @@
  * 친구 A가 추억 1개 / 3개 / 10개를 묻어 둔 상황에서 B 화면을 확인한다. `npm run dev` 켠 상태에서 실행.
  *  - 지도에는 목표 1개의 원만 (200m 단계: 200m + 100m 원, 아이콘 없음)
  *  - 열 수 있는 추억은 아이콘으로 항상 보임
- *  - 하단 "근처 추억 N개" 목록: 단계 순 → 거리 순, 누르면 목표가 바뀜
+ *  - 길 안내 카드의 "근처 추억 N개" 목록: 단계 순 → 거리 순, 누르면 목표가 바뀜
  */
 import puppeteer from 'puppeteer-core';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -52,13 +52,16 @@ async function scenario(name, origin, spots) {
   await page.goto(APP + '/', { waitUntil: 'networkidle0' });
   await page.waitForSelector('.kmap-canvas > div', { timeout: 15000 });
   await page.waitForSelector('.kmap-canvas .me-dot', { timeout: 15000 });
-  await page.waitForFunction(() => document.querySelector('.discovery-toggle'), { timeout: 20000 }).catch(() => null);
+  // 홈 패널의 "지도에서 보기"를 누르면 패널이 내려가고 길 안내 카드가 뜬다
+  await page.waitForSelector('.home-nav-row', { timeout: 20000 }).catch(() => null);
+  await page.click('.home-nav-row').catch(() => null);
+  await page.waitForFunction(() => document.querySelector('.nav-list-btn'), { timeout: 20000 }).catch(() => null);
   await sleep(2500);
   return page;
 }
 const text = (page, sel) => page.$eval(sel, (e) => e.textContent).catch(() => null);
 const shot = (page, n) => page.screenshot({ path: `${OUT}/${n}.png` });
-const expand = (page) => page.click('.discovery-toggle');
+const expand = (page) => page.click('.nav-list-btn');
 const listItems = (page) => page.$$eval('.discovery-item', (els) => els.map((e) => ({ text: e.textContent, on: e.classList.contains('discovery-item--on') })));
 
 try {
@@ -66,7 +69,7 @@ try {
   {
     const o = { lat: 37.5796, lng: 126.977 };
     const page = await scenario('1개', o, [[150, 0]]);
-    const toggle = await text(page, '.discovery-toggle');
+    const toggle = await text(page, '.nav-list-btn');
     check(toggle?.includes('근처 추억 1개'), `목록 버튼 "${toggle}"`);
     check(!(await page.$('.kmap-canvas .capsule-icon--locked')), '200m 단계: 지도에 추억 아이콘 없음 (원만)');
     check((await text(page, '.nav-sheet'))?.includes('정확한 위치가 드러났어요'), '시트: 정확한 위치가 드러났어요');

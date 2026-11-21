@@ -4,56 +4,105 @@
  * 값은 임시(기본 스타일).
  */
 :root {
-  /* 색: 브랜드 */
-  --color-primary: #5b4cdb;
-  --color-primary-strong: #4234c4;
-  --color-primary-soft: #ece9ff;
+  /*
+   * 색 원칙 (Apple 느낌의 미니멀)
+   *  - 바탕·카드: 흰색과 아주 옅은 회색만. 테두리는 거의 쓰지 않고 면의 차이와 옅은 그림자로 구분
+   *  - 주요 버튼·선택 상태: 검정
+   *  - 주황(accent): "지금 열 수 있음" 같은 진짜 포인트에만
+   */
+
+  /* 색: 주요(검정) */
+  --color-primary: #111111;
+  --color-primary-strong: #000000;
+  --color-primary-soft: rgba(118, 118, 128, 0.08);
   --color-on-primary: #ffffff;
+
+  /* 색: 버튼·선택 상태 (주황). 흰 글씨가 읽히도록 포인트 주황보다 살짝 진하게 */
+  --color-button: #f8743a;
+  --color-button-pressed: #e8652c;
+  --color-on-button: #ffffff;
+
+  /* 색: 포인트(주황) — 꼭 필요한 곳에만 */
+  --color-accent: #ff8a4c;
+  --color-accent-strong: #f0712f;
+  --color-accent-soft: #fff1e8;
+  --color-on-accent: #111111;
 
   /* 색: 바탕·글자 */
   --color-bg: #ffffff;
-  --color-surface: #f6f6f8;
+  --color-surface: rgba(118, 118, 128, 0.08);
   --color-surface-raised: #ffffff;
-  --color-border: #e2e2e8;
-  --color-text: #1b1b1f;
-  --color-text-muted: #6b6b76;
-  --color-text-faint: #9a9aa5;
+  --color-border: rgba(0, 0, 0, 0.08);
+  --color-text: #111111;
+  --color-text-muted: #6e6e73;
+  --color-text-faint: #a1a1a6;
 
   /* 색: 상태 */
-  --color-danger: #d93a3a;
-  --color-danger-soft: #fdecec;
-  --color-success: #1f9d61;
-  --color-warning: #c98a00;
-  --color-demo: #e0560b;
+  --color-danger: #e5383b;
+  --color-danger-soft: #fdeeee;
+  --color-success: #2fa86a;
+  --color-warning: #c47f00;
+  --color-demo: #ff8a4c;
 
-  /* 캡슐 4상태 (모양과 함께 쓰는 색) */
-  --capsule-fog: #8f8fa0;
+  /* 브랜드 (로고 가이드: 잉크 #3A3432 · 코랄 #F07C6E · 옐로 #FFD36B) — 로고·캡슐 그림 주변에만 */
+  --brand-ink: #111111;
+  --brand-ink-soft: #6e6e73;
+  --brand-coral: #ff8a4c;
+  --brand-yellow: #ffd36b;
+  --brand-cream: #ffffff;
+
+  /* 달력: 추억을 묻은 날 표시 점 */
+  --color-gold: #f0b429;
+
+  /* 반투명 유리 (지도 위 패널·탭 바) */
+  --glass-bg: rgba(255, 255, 255, 0.8);
+  --glass-blur: 24px;
+  --glass-border: rgba(0, 0, 0, 0.07);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+
+  /* 하단 탭 바 */
+  --tabbar-h: 60px;
+  --tabbar-bg: rgba(250, 250, 250, 0.8);
+  /* 패널을 끌어올렸을 때 (조금 더 투명) */
+  --tabbar-bg-rising: rgba(242, 242, 242, 0.5);
+  --tabbar-gap: 12px;
+  /* 탭 바가 가리지 않도록 내용 아래에 두는 여백 */
+  --tabbar-space: calc(var(--tabbar-h) + var(--tabbar-gap) + env(safe-area-inset-bottom) + 20px);
+
+  /* 로그인·캡슐 열림 연출 */
+  --intro-bg-center: #ffffff;
+  --intro-bg-edge: #f5f5f7;
+  --intro-glow: rgba(255, 196, 92, 0.5);
+  --intro-flash: rgba(255, 240, 200, 0.95);
+
+  /* 캡슐 4상태 (모양과 함께 쓰는 색): 회색 계열 + 열 수 있을 때만 주황 */
+  --capsule-fog: #c7c7cc;
   /* 안개 영역 (카카오 Circle: 색과 투명도를 따로) */
-  --capsule-fog-area-color: #8f8fa0;
-  --capsule-fog-area-opacity: 0.3;
-  --capsule-locked: #6f7180;
-  --capsule-openable: #ffb300;
-  --capsule-openable-glow: rgba(255, 179, 0, 0.55);
-  --capsule-opened: #5b4cdb;
-  --capsule-mine: #1f9d61;
+  --capsule-fog-area-color: #8e8e93;
+  --capsule-fog-area-opacity: 0.18;
+  --capsule-locked: #8e8e93;
+  --capsule-openable: #ff8a4c;
+  --capsule-openable-glow: rgba(255, 138, 76, 0.45);
+  --capsule-opened: #111111;
+  --capsule-mine: #48484a;
 
   /* 지도: 반경 원 (안쪽일수록 진하게). 카카오 Circle은 색과 투명도를 따로 받는다 */
-  --ring-color: #5b4cdb;
+  --ring-color: #ff8a4c;
   --ring-400-opacity: 0.05;
   --ring-200-opacity: 0.09;
-  --ring-100-opacity: 0.15;
-  --ring-stroke-opacity: 0.5;
-  --ring-bury-color: #1f9d61;
-  --ring-bury-opacity: 0.08;
-  --me-dot: #2f6bff;
-  --me-pulse: rgba(47, 107, 255, 0.35);
+  --ring-100-opacity: 0.16;
+  --ring-stroke-opacity: 0.45;
+  --ring-bury-color: #111111;
+  --ring-bury-opacity: 0.06;
+  --me-dot: #0a84ff;
+  --me-pulse: rgba(10, 132, 255, 0.3);
   /* 내 방향 부채꼴 (점과 같은 파랑, 안쪽 진하고 바깥으로 흐려짐) */
-  --me-heading: #2f6bff;
+  --me-heading: #0a84ff;
   --me-heading-size: 100px;
   --me-heading-turn: 180ms;
 
   /* 글꼴 */
-  --font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif;
+  --font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', 'Segoe UI', sans-serif;
   --font-size-xs: 12px;
   --font-size-sm: 14px;
   --font-size-md: 16px;
@@ -61,7 +110,10 @@
   --font-size-xl: 24px;
   --font-size-xxl: 32px;
   --font-weight-regular: 400;
-  --font-weight-bold: 700;
+  --font-weight-bold: 600;
+  --font-weight-heavy: 700;
+  --letter-tight: -0.01em;
+  --letter-title: -0.025em;
   --line-height: 1.5;
 
   /* 간격 */
@@ -74,16 +126,16 @@
   --space-7: 48px;
 
   /* 모서리 */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-sheet: 20px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-sheet: 28px;
   --radius-full: 999px;
 
   /* 그림자·레이어 */
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.14);
-  --shadow-lg: 0 -6px 24px rgba(0, 0, 0, 0.12);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.06), 0 1px 6px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.05), 0 10px 28px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 -8px 32px rgba(0, 0, 0, 0.08);
   --z-map-ui: 10;
   --z-sheet: 20;
   --z-banner: 30;

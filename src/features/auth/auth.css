@@ -1,6 +1,64 @@
-.auth-page { justify-content: center; min-height: 100%; gap: var(--space-5); }
-.auth-brand { text-align: center; display: flex; flex-direction: column; gap: var(--space-2); }
-.auth-brand h1 { font-size: var(--font-size-xxl); color: var(--color-primary); letter-spacing: 0.04em; }
-.auth-switch { text-align: center; }
-.auth-switch a { color: var(--color-primary); font-weight: var(--font-weight-bold); }
-.auth-notice { background: var(--color-primary-soft); color: var(--color-text); border-radius: var(--radius-md); padding: var(--space-3); font-size: var(--font-size-sm); line-height: 1.5; }
+/* 로그인·가입 화면 — 흰 바탕, 회색 입력칸, 검정 버튼. 색은 캡슐의 빛에만 */
+
+body:has(.auth-page) { background: var(--color-surface-raised); }
+
+.auth-page {
+  position: relative;
+  justify-content: center;
+  min-height: 100%;
+  gap: var(--space-6);
+  isolation: isolate;
+}
+
+/* ── 배경: 흰색, 캡슐 뒤에만 옅은 빛 ───────────────────────── */
+.auth-backdrop { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle at 50% 24%, rgba(255, 214, 150, 0.22) 0%, rgba(255, 255, 255, 0) 38%), var(--color-surface-raised); }
+
+/* ── 브랜드 ───────────────────────── */
+.auth-brand { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+
+.auth-capsule { position: relative; width: min(34vw, 132px); margin-bottom: var(--space-3); }
+.auth-capsule-art { width: 100%; animation: capsule-float 5s ease-in-out infinite; filter: drop-shadow(0 16px 18px rgba(0, 0, 0, 0.1)); }
+/* 뚜껑이 가끔 살짝 들썩이며 빛이 새어 나옴 */
+/* 왼쪽 리벳을 경첩 삼아 오른쪽이 살짝 들림 (로그인 후 열리는 방향과 같게) */
+.auth-capsule-art .capsule-art-lid { transform-origin: 7% 36%; animation: lid-peek 5s ease-in-out infinite; }
+.auth-capsule-art .capsule-art-light { animation: light-peek 5s ease-in-out infinite; }
+.auth-capsule-shadow { position: absolute; left: 20%; right: 20%; bottom: -12px; height: 12px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.12), transparent 70%); animation: shadow-float 5s ease-in-out infinite; }
+
+@keyframes capsule-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes shadow-float { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(0.85); opacity: 0.6; } }
+@keyframes lid-peek {
+  0%, 62%, 100% { transform: none; }
+  70% { transform: translateY(-1%) rotate(-7deg); }
+  78% { transform: rotate(-1deg); }
+  84% { transform: rotate(-4deg); }
+  92% { transform: none; }
+}
+@keyframes light-peek {
+  0%, 62%, 100% { opacity: 0; }
+  70%, 84% { opacity: 0.85; }
+}
+
+.auth-wordmark { margin: 0; line-height: 0; }
+.auth-wordmark img { width: min(36vw, 136px); height: auto; }
+
+.auth-tagline { color: var(--color-text-muted); font-size: var(--font-size-xs); letter-spacing: 0.24em; text-transform: uppercase; }
+.auth-desc { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+/* ── 입력 영역: 상자 없이 회색 입력칸만 ───────────────────────── */
+.auth-card { gap: var(--space-3); }
+.auth-card .input { min-height: 52px; }
+.auth-card .hint { padding-left: 2px; }
+
+/* ── 버튼: 검정 알약 ───────────────────────── */
+.auth-submit { margin-top: var(--space-2); min-height: 54px; font-size: var(--font-size-md); }
+
+/* ── 하단 링크 ───────────────────────── */
+.auth-switch { text-align: center; color: var(--color-text-muted); font-size: var(--font-size-sm); }
+.auth-switch a { color: var(--color-text); font-weight: var(--font-weight-bold); text-decoration: none; margin-left: var(--space-1); }
+.auth-notice { background: var(--color-surface); color: var(--color-text); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: var(--font-size-sm); line-height: 1.5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-capsule-art, .auth-capsule-art .capsule-art-lid, .auth-capsule-art .capsule-art-light, .auth-capsule-shadow { animation: none; }
+}

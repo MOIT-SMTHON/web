@@ -110,7 +110,8 @@ try {
   await A.goto(`${APP}/`, { waitUntil: 'networkidle0' });
 
   log('[3] A 내 프로필: 추억 2 · 팔로워 2 · 팔로잉 2, 격자');
-  await A.click('a.map-profile');
+  await A.waitForFunction(() => !document.querySelector('.capsule-intro'), { timeout: 10000 }); // 로그인 연출이 끝난 뒤
+  await A.click('a.tab-bar-item[href="/me"]');
   await A.waitForFunction(() => location.pathname === '/me');
   await A.waitForSelector('.profile-stat');
   const aStats = await stats(A);

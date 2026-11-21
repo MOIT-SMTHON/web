@@ -161,7 +161,7 @@ try {
   });
   check(!!arrow && !arrow.startsWith('hidden'), `화면 밖 캡슐 → 가장자리 화살표가 보임 "${arrow}"`);
   await shot(B, '07b-edge-arrow');
-  await clickText(B, 'button', '내 위치');
+  await B.click('button[aria-label="내 위치로 이동"]');
   // [내 위치] → 따라가기 켜지고 지도가 내 위치로 돌아옴 (내 위치 점이 지도 가운데).
   // 화살표가 사라지는지는 보지 않음: 안개 원 중심이 일부러 어긋나 있어 캡슐이 하단 시트 밑이면 화살표가 남는 게 정상
   const recentered = await B.waitForFunction(() => {
@@ -170,7 +170,11 @@ try {
     if (!c || !d) return false;
     return Math.hypot(d.left + d.width / 2 - (c.left + c.width / 2), d.top + d.height / 2 - (c.top + c.height / 2)) < 30;
   }, { timeout: 5000 }).then(() => true, () => false);
-  check(recentered && !!(await B.$('.map-fab--on')), '[내 위치] → 따라가기 켜짐, 지도가 내 위치로 돌아옴');
+  check(recentered && !!(await B.$('.home-locate--on')), '[내 위치] → 따라가기 켜짐, 지도가 내 위치로 돌아옴');
+  // 홈 패널의 "지도에서 보기" → 패널이 내려가고 길 안내 카드(.nav-sheet)가 뜸
+  await B.click('.home-nav-row');
+  await B.waitForSelector('.nav-sheet', { timeout: 5000 }).catch(() => null);
+  await sleep(600);
   // 길게 눌러 데모 모드 켜기 (화면 가운데 = 내 위치)
   await B.mouse.move(195, 422); await B.mouse.down(); await sleep(800); await B.mouse.up();
   await sleep(500);

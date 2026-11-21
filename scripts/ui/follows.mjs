@@ -78,12 +78,13 @@ try {
   await A.type('#loginId', ids.a); await A.type('#password', PW);
   await clickIn('button', '로그인');
   await A.waitForFunction(() => location.pathname === '/', { timeout: 10000 });
-  const badge = await A.waitForFunction(() => document.querySelector('a.map-profile .count-badge')?.textContent, { timeout: 10000 }).then((h) => h.jsonValue(), () => null);
+  const badge = await A.waitForFunction(() => document.querySelector('a.tab-bar-item[href="/me"] .count-badge')?.textContent, { timeout: 10000 }).then((h) => h.jsonValue(), () => null);
   check(badge === '2', '프로필 버튼 배지 2', `got ${badge}`);
   await shot('fw-01-map-badge');
 
   log('[2] 내 프로필 → 팔로워 숫자 → 팔로워 목록: 새 팔로워 강조, 맞팔로우 버튼');
-  await A.click('a.map-profile');
+  await A.waitForFunction(() => !document.querySelector('.capsule-intro'), { timeout: 10000 }); // 로그인 연출이 끝난 뒤
+  await A.click('a.tab-bar-item[href="/me"]');
   await A.waitForFunction(() => location.pathname === '/me');
   const statBadge = await A.waitForFunction(() => document.querySelector('a.profile-stat[href="/friends?tab=followers"] .count-badge')?.textContent, { timeout: 10000 }).then((h) => h.jsonValue(), () => null);
   check(statBadge === '2', '내 프로필: 팔로워 숫자 옆 배지 2', `got ${statBadge}`);
@@ -154,7 +155,7 @@ try {
   check(tab3?.startsWith('친구'), '새 팔로워 없으면 친구 목록부터', tab3);
   await A.goto(`${APP}/`, { waitUntil: 'networkidle0' });
   await sleep(1000);
-  check(!(await A.$('a.map-profile .count-badge')), '지도 배지 사라짐');
+  check(!(await A.$('a.tab-bar-item[href="/me"] .count-badge')), '탭 바 배지 사라짐');
 
   log('[7] 알림 설정 (두 가지: 팔로우, 친구가 내 추억을 엶)');
   await A.goto(`${APP}/settings`, { waitUntil: 'networkidle0' });
