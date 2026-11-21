@@ -22,6 +22,8 @@ export const authApi = {
     api<TokenResponse>('/auth/signup', { method: 'POST', body: b, auth: false }),
   login: (b: { loginId: string; password: string }) =>
     api<TokenResponse>('/auth/login', { method: 'POST', body: b, auth: false }),
+  /** 로그인 유지: 지금 토큰을 새 30일 토큰으로 */
+  refresh: () => api<TokenResponse>('/auth/refresh', { method: 'POST' }),
 };
 
 export const meApi = {

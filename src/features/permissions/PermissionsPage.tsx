@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { isInApp } from '../../native/bridge';
 import { useLocation } from '../../location/LocationProvider';
+import { isIOS, isStandalone, locationPermissionHelp } from '../../lib/platform';
 
 type PermState = 'unknown' | 'granted' | 'denied' | 'unsupported';
 
@@ -42,6 +43,7 @@ export function PermissionsPage() {
           친구의 추억에 가까워졌는지 알려면 내 위치가 필요해요. 추억을 묻을 때도 지금 있는 곳 근처에만 묻을 수 있어요.
           {isInApp() && ' 앱을 꺼둬도 알림을 받으려면 설정에서 위치를 "항상 허용"으로 바꿔 주세요.'}
         </p>
+        {!isInApp() && <p className="hint">{locationPermissionHelp()}</p>}
         {locState !== 'granted' && (
           <button className="btn btn-sm" onClick={() => loc.retry()}>
             위치 허용하기
@@ -54,6 +56,9 @@ export function PermissionsPage() {
           <span className="hint">{badge(notif)}</span>
         </div>
         <p className="muted">근처에서 추억이 발견되면 알려드려요.</p>
+        {notif === 'unsupported' && isIOS() && !isStandalone() && (
+          <p className="hint">아이폰은 Safari 공유 버튼 › "홈 화면에 추가"로 설치한 앱에서만 알림을 쓸 수 있어요.</p>
+        )}
         {notif === 'unknown' && (
           <button className="btn btn-sm" onClick={async () => setNotif((await Notification.requestPermission()) === 'granted' ? 'granted' : 'denied')}>
             알림 허용하기

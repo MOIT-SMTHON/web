@@ -1,10 +1,32 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
 import { ApiError } from '../../api/client';
-import { useAuth } from '../../auth/AuthProvider';
+import { LAST_LOGIN_ID_KEY, useAuth } from '../../auth/AuthProvider';
+import { storage, storageWorks } from '../../lib/storage';
+import { isIOS, isStandalone } from '../../lib/platform';
 import './auth.css';
 
 const LOGIN_ID_RE = /^[a-z0-9_]{4,20}$/;
+
+/** 로그인이 유지되지 않을 수 있는 환경 안내 */
+function PersistNotice() {
+  if (!storageWorks()) {
+    return (
+      <p className="auth-notice" role="note">
+        이 브라우저는 로그인 정보를 저장하지 못해요. 개인정보 보호(시크릿) 모드라면 일반 모드로 열어 주세요.
+        {isIOS() && ' 아이폰은 설정 › 앱 › Safari에서 "모든 쿠키 차단"이 꺼져 있어야 해요.'}
+      </p>
+    );
+  }
+  if (isIOS() && isStandalone() && !storage.get<string | null>(LAST_LOGIN_ID_KEY, null)) {
+    return (
+      <p className="auth-notice" role="note">
+        홈 화면 앱은 Safari와 로그인이 따로라서 처음 한 번은 여기서 다시 로그인해야 해요. 그다음부터는 유지돼요.
+      </p>
+    );
+  }
+  return null;
+}
 
 function Brand() {
   return (
@@ -17,7 +39,7 @@ function Brand() {
 
 export function LoginPage() {
   const { login } = useAuth();
-  const [loginId, setLoginId] = useState('');
+  const [loginId, setLoginId] = useState(() => storage.get<string>(LAST_LOGIN_ID_KEY, ''));
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,6 +60,7 @@ export function LoginPage() {
   return (
     <main className="page auth-page">
       <Brand />
+      <PersistNotice />
       <form className="stack" onSubmit={submit}>
         <div className="field">
           <label htmlFor="loginId">아이디</label>

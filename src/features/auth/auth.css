@@ -3,3 +3,4 @@
 .auth-brand h1 { font-size: var(--font-size-xxl); color: var(--color-primary); letter-spacing: 0.04em; }
 .auth-switch { text-align: center; }
 .auth-switch a { color: var(--color-primary); font-weight: var(--font-weight-bold); }
+.auth-notice { background: var(--color-primary-soft); color: var(--color-text); border-radius: var(--radius-md); padding: var(--space-3); font-size: var(--font-size-sm); line-height: 1.5; }
