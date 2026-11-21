@@ -1,6 +1,6 @@
 .map-screen { position: fixed; inset: 0; }
 .map-top {
-  position: absolute; top: calc(var(--space-3) + env(safe-area-inset-top)); left: var(--space-3); right: var(--space-3);
+  position: absolute; top: calc(var(--space-3) + env(safe-area-inset-top)); left: 68px; right: 68px; /* 오른쪽 위 알림 버튼 자리 비움 */
   z-index: var(--z-banner); display: flex; flex-direction: column; align-items: center; gap: var(--space-2); pointer-events: none;
 }
 .map-top-row { width: 100%; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }

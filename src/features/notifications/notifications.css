@@ -1,0 +1,39 @@
+/* 알림 화면 — 한 개씩 떨어진 흰 카드, 새 알림은 주황 점 */
+.noti-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.noti-row {
+  position: relative;
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
+  text-decoration: none; color: inherit;
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.noti-row:active { transform: scale(0.99); }
+.noti-row--unread { background: #fffaf6; border-color: rgba(255, 138, 76, 0.25); }
+.noti-leading { flex: none; display: grid; }
+.noti-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; padding-right: 10px; }
+.noti-top { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+.noti-kind { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-text-muted); font-size: 11px; font-weight: var(--font-weight-bold); }
+.noti-kind--opened, .noti-kind--openable { background: var(--color-accent-soft); color: var(--color-accent-strong); }
+.noti-time { font-size: 11px; color: var(--color-text-faint); font-variant-numeric: tabular-nums; }
+.noti-text strong { font-size: 14px; line-height: 1.4; }
+.noti-body { font-size: 12px; color: var(--color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.noti-dot { position: absolute; top: 16px; right: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); }
+
+/* 홈 화면 오른쪽 맨 위의 알림 종 버튼 (지도 위에 떠 있음, 패널을 펼쳐도 위에 보임) */
+.home-bell {
+  position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 16px; z-index: calc(var(--z-banner) + 1);
+  width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--color-text); text-decoration: none;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border: 0.5px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+.home-bell:active { transform: scale(0.94); }
+.home-bell-dot { position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 50%; background: var(--color-accent); border: 1.5px solid #fff; }

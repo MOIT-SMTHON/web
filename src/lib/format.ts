@@ -28,3 +28,19 @@ export function formatRemaining(ms: number): string {
 export function mediaSummary(c: { photoCount: number; videoCount: number; audioCount: number }): string {
   return [c.photoCount ? `사진 ${c.photoCount}` : '', c.videoCount ? '동영상' : '', c.audioCount ? '음성' : ''].filter(Boolean).join(' · ');
 }
+
+/** "방금", "3분 전", "2시간 전", "어제", "5일 전", 그보다 오래면 "2026.11.03" */
+export function formatRelative(iso: string | undefined | null, now = Date.now()): string {
+  if (!iso) return '';
+  const t = Date.parse(iso);
+  if (Number.isNaN(t)) return '';
+  const s = Math.max(0, Math.floor((now - t) / 1000));
+  if (s < 60) return '방금';
+  if (s < 3600) return `${Math.floor(s / 60)}분 전`;
+  if (s < 86400) return `${Math.floor(s / 3600)}시간 전`;
+  const d = Math.floor(s / 86400);
+  if (d === 1) return '어제';
+  if (d < 7) return `${d}일 전`;
+  const dt = new Date(t);
+  return `${dt.getFullYear()}.${pad(dt.getMonth() + 1)}.${pad(dt.getDate())}`;
+}

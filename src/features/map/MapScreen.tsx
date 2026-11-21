@@ -9,6 +9,8 @@ import { ClosedCapsuleArt } from '../auth/CapsuleArt';
 import { HomeSheet, type SheetSnap } from './HomeSheet';
 import { HOME_TAB_REPRESS } from '../../components/nav/TabBar';
 import { MemoryCalendar } from './MemoryCalendar';
+import { useNotifications } from '../notifications/useNotifications';
+import '../notifications/notifications.css';
 import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
 import { EdgeArrows, type EdgeTarget } from '../../components/map/EdgeArrows';
 import { KakaoMap, toKakao } from '../../components/map/KakaoMap';
@@ -43,6 +45,8 @@ export function MapScreen() {
   const m = useMapPage();
   const navigate = useNavigate();
   const { user } = useAuth();
+  // 알림 종: 안 읽은 알림이 있으면 주황 점
+  const { unreadCount } = useNotifications();
   // 달력: 내가 묻은 추억의 날짜 (실제 데이터)
   const mine = useQuery(() => meApi.capsules(), []);
   const [sheetReq, setSheetReq] = useState<{ snap: SheetSnap; seq: number }>();
@@ -194,6 +198,14 @@ export function MapScreen() {
         onLongPress={m.loc.demo.allowed ? (p) => m.loc.demo.moveTo(p) : undefined}
         overlayUi={
           <>
+            {/* 알림: 화면 오른쪽 맨 위 */}
+            <Link className="home-bell" to="/notifications" aria-label={unreadCount ? `알림, 새 알림 ${unreadCount}개` : '알림'}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M6 9.5a6 6 0 0 1 12 0c0 4.5 1.8 6 1.8 6H4.2S6 14 6 9.5Z" />
+                <path d="M10 19a2 2 0 0 0 4 0" />
+              </svg>
+              {unreadCount > 0 && <span className="home-bell-dot" />}
+            </Link>
             <div className="map-top" ref={topRef}>
               {m.alert && (
                 <button

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { storage } from '../../lib/storage';
 import type { MapCapsule } from './useMapCapsules';
+import { appendAlertLog } from '../notifications/alertLog';
 
 const RANK: Record<string, number> = { FOG: 1, REVEALED: 2, OPENABLE: 3 };
 
@@ -20,7 +21,8 @@ export interface StageAlert {
 export function useStageAlerts(capsules: MapCapsule[], ready: boolean) {
   const [alert, setAlert] = useState<StageAlert | null>(null);
   // 계정마다 따로 기억 (한 기기에서 여러 계정으로 테스트해도 배너가 빠지지 않게)
-  const key = `stages.seen.${useAuth().user?.id ?? 'anon'}`;
+  const userId = useAuth().user?.id ?? 'anon';
+  const key = `stages.seen.${userId}`;
   const seen = useRef<Record<string, number>>(storage.get(key, {}));
 
   useEffect(() => {
@@ -45,8 +47,9 @@ export function useStageAlerts(capsules: MapCapsule[], ready: boolean) {
     else if (revealed.length) a = { message: '정확한 위치를 확인할 수 있어요', capsuleId: revealed[0].id, tone: 'locked' };
     else a = { message: `근처에서 누군가의 추억 ${fog.length}건이 발견되었어요`, tone: 'fog' };
     setAlert({ ...a, key: Date.now() });
+    appendAlertLog(userId, a); // 알림 화면에서 다시 볼 수 있게
     navigator.vibrate?.([80, 40, 80]);
-  }, [capsules, ready, key]);
+  }, [capsules, ready, key, userId]);
 
   // 4초 뒤 자동으로 닫힘
   useEffect(() => {

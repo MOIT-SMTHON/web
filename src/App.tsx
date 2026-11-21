@@ -14,6 +14,7 @@ import { ProfilePage } from './features/profile/ProfilePage';
 import { AddFriendPage } from './features/friends/AddFriendPage';
 import { clearReturnToIfAt, peekReturnTo, rememberReturnTo } from './lib/returnTo';
 import { TabBar } from './components/nav/TabBar';
+import { NotificationsPage } from './features/notifications/NotificationsPage';
 
 /** 앱(안드로이드 웹뷰) 메시지 연결: ready 알림, openCapsule → 지도에서 그 캡슐로 */
 function AppBridge() {
@@ -85,6 +86,7 @@ export function App() {
               <Route path="/capsules/new" element={<BuryPage />} />
               <Route path="/friends" element={<FriendsPage />} />
               <Route path="/me" element={<ProfilePage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
             <Route path="/permissions" element={<PermissionsPage />} />
             <Route path="/capsules/:id" element={<CapsulePage />} />
