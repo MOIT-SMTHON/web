@@ -96,13 +96,18 @@ try {
   check(await waitText(A, '부터 친구에게 보여요', 12000) && (await text(A)).includes(expect), `지도 하단 시트: "${expect} …부터 친구에게 보여요"`, (await A.$eval('.nav-sheet', (el) => el.innerText).catch(() => '')).slice(0, 200));
   await shot(A, 'pf-01-a-map-locked');
   const mineList = await call('/me/capsules', a.accessToken);
-  const listHasOpenAt = mineList.capsules.some((x) => x.id === locked.id && x.openAt);
-  const detailHasOpenAt = !!(await call(`/capsules/${locked.id}`, a.accessToken)).openAt;
-  log(`    (참고) 서버 openAt: /me/capsules ${listHasOpenAt ? '있음' : '없음'}, /capsules/{id} ${detailHasOpenAt ? '있음' : '없음'} → 없으면 목록·상세에는 아직 표시 못 함`);
-  if (detailHasOpenAt) {
-    await A.goto(`${APP}/capsules/${locked.id}`, { waitUntil: 'networkidle0' });
-    check(await waitText(A, '부터 친구에게 보여요'), '추억 상세에도 표시');
-  }
+  const known = await call('/capsules/known', a.accessToken);
+  check(mineList.capsules.some((x) => x.id === locked.id && x.openAt), '서버: /me/capsules에 openAt');
+  check(!!(await call(`/capsules/${locked.id}`, a.accessToken)).openAt, '서버: /capsules/{id}에 openAt');
+  check(known.capsules.some((x) => x.id === locked.id && x.stage === 'MINE' && x.openAt), '서버: /capsules/known MINE에 openAt');
+  await A.goto(`${APP}/capsules/${locked.id}`, { waitUntil: 'networkidle0' });
+  check(await waitText(A, '부터 친구에게 보여요'), '추억 상세에도 표시');
+  // 멀리(약 5km) 있을 때: nearby엔 없고 known만으로 하단 시트에 표시
+  const AFar = await as(ids.a, { lat: P.lat + 0.045, lng: P.lng });
+  await AFar.goto(`${APP}/?focus=${locked.id}`, { waitUntil: 'networkidle0' });
+  check(await waitText(AFar, '부터 친구에게 보여요', 12000), '멀리 있어도 지도 하단 시트에 표시', (await AFar.$eval('.nav-sheet', (el) => el.innerText).catch(() => '')).slice(0, 200));
+  await AFar.browserContext().close();
+  await A.goto(`${APP}/`, { waitUntil: 'networkidle0' });
 
   log('[3] A 내 프로필: 추억 2 · 팔로워 2 · 팔로잉 2, 격자');
   await A.click('a.map-profile');
@@ -113,6 +118,9 @@ try {
   check((await text(A)).includes('성수동 산책 좋아해요'), '소개 글');
   await A.waitForSelector('.capsule-grid .grid-tile');
   check((await A.$$('.capsule-grid .grid-tile')).length === 2, '묻은 추억 격자 2칸');
+  const tiles = await A.$$eval('.capsule-grid .grid-tile', (els) => els.map((e) => ({ label: e.getAttribute('aria-label') ?? '', hourglass: e.querySelector('.grid-tile-badges')?.textContent.includes('⏳') ?? false })));
+  const lockedTile = tiles.find((t) => t.label.startsWith('시간잠금 장소')), normalTile = tiles.find((t) => t.label.startsWith('보통 장소'));
+  check(lockedTile?.hourglass && lockedTile.label.includes('부터 친구에게 보여요') && normalTile && !normalTile.hourglass, '격자: 시간 잠금 추억만 ⏳', JSON.stringify(tiles));
   await shot(A, 'pf-02-a-me');
 
   log('[4] B가 본 A 프로필: 추억 수 없음, 함께 아는 친구, 친구 ✓');
