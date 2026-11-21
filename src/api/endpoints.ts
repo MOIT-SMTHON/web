@@ -20,6 +20,7 @@ import type {
   TokenResponse,
   UpdateCapsuleRequest,
   User,
+  UserProfile,
 } from './types';
 
 export const authApi = {
@@ -33,8 +34,8 @@ export const authApi = {
 
 export const meApi = {
   get: () => api<MeResponse>('/me'),
-  /** 닉네임·프로필 사진 바꾸기 */
-  update: (b: { nickname?: string; profileImageKey?: string; removeProfileImage?: boolean }) =>
+  /** 닉네임·프로필 사진·소개 글 바꾸기 (bio: 빈 문자열이면 지움) */
+  update: (b: { nickname?: string; profileImageKey?: string; removeProfileImage?: boolean; bio?: string }) =>
     api<MeResponse>('/me', { method: 'PATCH', body: b }),
   capsules: () => api<{ capsules: MyCapsuleItem[] }>('/me/capsules').then((r) => r.capsules),
   opened: () => api<{ capsules: OpenedCapsuleItem[] }>('/me/opened').then((r) => r.capsules),
@@ -55,6 +56,15 @@ export const friendsApi = {
   following: () => api<FollowingResponse>('/follows/following'),
   /** 새 팔로워 수를 0으로 (목록 조회만으로는 안 바뀜) */
   markFollowersSeen: () => api<void>('/follows/followers/seen', { method: 'POST' }),
+  /** 나를 팔로우한 사람 지우기 (상대에게 알리지 않음, 다시 팔로우는 가능) */
+  removeFollower: (userId: number) => api<FollowStatus>(`/follows/followers/${userId}`, { method: 'DELETE' }),
+};
+
+/** 다른 사람(또는 나)의 프로필 */
+export const userApi = {
+  profile: (loginId: string) => api<UserProfile>(`/users/${encodeURIComponent(loginId)}/profile`),
+  mutualFriends: (loginId: string) =>
+    api<{ friends: User[] }>(`/users/${encodeURIComponent(loginId)}/mutual-friends`).then((r) => r.friends),
 };
 
 /** 자주 쓰는 친구 묶음. 바꾸는 요청도 전체 목록을 돌려준다 */

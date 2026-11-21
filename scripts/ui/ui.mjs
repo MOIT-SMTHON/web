@@ -74,7 +74,7 @@ try {
   // ---- B: API 가입, 서로 팔로우 ----
   const sb = await (await fetch(`${API}/auth/signup`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ loginId: idB, password: PW, nickname: '유아이B' }) })).json();
   log('[A] 친구 화면에서 B 팔로우');
-  await A.goto(`${APP}/friends`, { waitUntil: 'networkidle0' });
+  await A.goto(`${APP}/friends/add`, { waitUntil: 'networkidle0' });
   await A.type('input[aria-label="친구 아이디"]', idB);
   await clickText(A, 'button', '찾기');
   await A.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('팔로우')), { timeout: 8000 });
@@ -83,7 +83,7 @@ try {
   check(true, 'A → B 팔로우');
   const meA = await (await fetch(`${API}/users/search?loginId=${idA}`, { headers: { Authorization: `Bearer ${sb.accessToken}` } })).json();
   await fetch(`${API}/follows/${meA.id}`, { method: 'POST', headers: { Authorization: `Bearer ${sb.accessToken}` } });
-  await A.reload({ waitUntil: 'networkidle0' });
+  await A.goto(`${APP}/friends?tab=friends`, { waitUntil: 'networkidle0' });
   await sleep(800);
   check((await A.evaluate(() => document.body.textContent)).includes('유아이B'), '친구 목록에 B');
   await shot(A, '03-friends');

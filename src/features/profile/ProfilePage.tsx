@@ -1,49 +1,53 @@
+/** 내 프로필 (/me): 머리(숫자·소개) + 버튼(편집·친구·친구 추가) + 추억 격자(묻은 / 연). 설정은 /settings */
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { useAuth } from '../../auth/AuthProvider';
 import { PageHeader } from '../../components/common/PageHeader';
 import { Empty, ErrorState, Loading } from '../../components/common/States';
-import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
-import { useLocation } from '../../location/LocationProvider';
-import { formatDate, mediaSummary } from '../../lib/format';
 import { useProfile } from './useProfile';
-import { ProfileEditor } from './ProfileEditor';
-import { MyQrCard } from '../friends/MyQrCard';
-import { PushToggle } from './PushToggle';
-import { NotificationSettingsSection } from './NotificationSettingsSection';
+import { ProfileHeader } from './ProfileHeader';
+import { EditProfileSheet } from './EditProfileSheet';
+import { CapsuleGrid, shortDate } from './CapsuleGrid';
 import '../friends/friends.css';
 import './profile.css';
 
-const VIS: Record<string, string> = { FRIENDS: '친구 전체', SELECTED: '일부 친구', PRIVATE: '나만' };
-const LOCK: Record<string, string> = { NONE: '잠금 없음', QUESTION: '질문 잠금', CUSTOM: '직접 쓴 질문', PIN: '비밀번호' };
-
 export function ProfilePage() {
-  const { logout } = useAuth();
-  const loc = useLocation();
   const p = useProfile();
   const [tab, setTab] = useState<'mine' | 'opened'>('mine');
+  const [editing, setEditing] = useState(false);
+  const me = p.me.data;
 
   return (
     <main className="page">
-      <PageHeader title="내 정보" />
-      {p.me.data ? (
-        <section className="card">
-          <ProfileEditor me={p.me.data} onChange={(m) => p.me.setData(() => m)} />
-          <div className="stats">
-            <div>
-              <strong>{p.me.data.stats.buriedCount}</strong>
-              <span>묻은 추억</span>
-            </div>
-            <div>
-              <strong>{p.me.data.stats.openedCount}</strong>
-              <span>연 추억</span>
-            </div>
-            <div>
-              <strong>{p.me.data.stats.openedByFriendsCount}</strong>
-              <span>내 추억을 연 친구</span>
-            </div>
+      <PageHeader
+        title="내 프로필"
+        right={
+          <Link className="btn btn-ghost btn-sm" to="/settings" aria-label="설정">
+            ⚙ 설정
+          </Link>
+        }
+      />
+      {me ? (
+        <ProfileHeader
+          user={me}
+          bio={me.bio}
+          stats={[
+            { label: '추억', value: me.stats.buriedCount, onClick: () => setTab('mine') },
+            { label: '팔로워', value: me.stats.followerCount, to: '/friends?tab=followers', badge: me.stats.newFollowerCount },
+            { label: '팔로잉', value: me.stats.followingCount, to: '/friends?tab=following' },
+          ]}
+        >
+          <div className="profile-actions">
+            <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}>
+              프로필 편집
+            </button>
+            <Link className="btn btn-sm" to="/friends">
+              친구
+            </Link>
+            <Link className="btn btn-sm" to="/friends/add">
+              친구 추가
+            </Link>
           </div>
-        </section>
+        </ProfileHeader>
       ) : p.me.error ? (
         <ErrorState error={p.me.error} onRetry={p.me.reload} />
       ) : (
@@ -51,10 +55,10 @@ export function ProfilePage() {
       )}
 
       <div className="segmented" role="tablist">
-        <button aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>
+        <button role="tab" aria-pressed={tab === 'mine'} aria-selected={tab === 'mine'} onClick={() => setTab('mine')}>
           내가 묻은 추억
         </button>
-        <button aria-pressed={tab === 'opened'} onClick={() => setTab('opened')}>
+        <button role="tab" aria-pressed={tab === 'opened'} aria-selected={tab === 'opened'} onClick={() => setTab('opened')}>
           내가 연 추억
         </button>
       </div>
@@ -72,23 +76,16 @@ export function ProfilePage() {
             </Link>
           </Empty>
         ) : (
-          <ul className="list">
-            {p.mine.data.map((c) => (
-              <li key={c.id}>
-                <Link className="capsule-row" to={`/capsules/${c.id}`}>
-                  {c.thumbnailUrl ? <img className="capsule-thumb" src={c.thumbnailUrl} alt="" /> : <CapsuleIcon state="opened" mine />}
-                  <div className="grow">
-                    <strong>{c.placeName || '이름 없는 장소'}</strong>
-                    <span className="hint">
-                      {formatDate(c.createdAt)} · {VIS[c.visibility]} · {LOCK[c.lockType]}
-                      {c.openedCount ? ` · ${c.openedCount}명이 열었어요` : ''}
-                    </span>
-                    <span className="muted ellipsis">{c.bodyPreview || mediaSummary(c)}</span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            {!!me?.stats.openedByFriendsCount && <p className="hint">친구 {me.stats.openedByFriendsCount}명이 내 추억을 열었어요</p>}
+            <CapsuleGrid
+              items={p.mine.data.map((c) => ({
+                ...c,
+                mine: true,
+                caption: c.openedCount ? `${c.openedCount}명이 열었어요` : shortDate(c.createdAt),
+              }))}
+            />
+          </>
         )
       ) : p.opened.loading && !p.opened.data ? (
         <Loading />
@@ -97,51 +94,10 @@ export function ProfilePage() {
       ) : !p.opened.data?.length ? (
         <Empty>아직 연 추억이 없어요. 친구의 추억에 100m까지 다가가면 열 수 있어요.</Empty>
       ) : (
-        <ul className="list">
-          {p.opened.data.map((c) => (
-            <li key={c.id}>
-              <Link className="capsule-row" to={`/capsules/${c.id}`}>
-                {c.thumbnailUrl ? <img className="capsule-thumb" src={c.thumbnailUrl} alt="" /> : <CapsuleIcon state="opened" ownerName={c.owner.nickname} />}
-                <div className="grow">
-                  <strong>{c.placeName || '이름 없는 장소'}</strong>
-                  <span className="hint">
-                    {c.owner.nickname}의 추억 · {formatDate(c.openedAt)}에 열었어요
-                  </span>
-                  <span className="muted ellipsis">{c.bodyPreview || mediaSummary(c)}</span>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <CapsuleGrid items={p.opened.data.map((c) => ({ ...c, ownerName: c.owner.nickname, caption: c.owner.nickname }))} />
       )}
 
-      <section className="card">
-        {loc.demo.allowed && (
-          <div className="row-between">
-            <div className="stack" style={{ gap: 0 }}>
-              <strong>테스트·데모 모드</strong>
-              <span className="hint">지도를 길게 눌러 가상 위치로 이동해요 (걷지 않고 400→200→100m 확인)</span>
-            </div>
-            <button className="btn btn-sm" aria-pressed={loc.demo.enabled} onClick={() => loc.demo.setEnabled(!loc.demo.enabled)}>
-              {loc.demo.enabled ? '끄기' : '켜기'}
-            </button>
-          </div>
-        )}
-        {p.me.data && (
-          <div className="stack">
-            <strong>친구 추가 QR</strong>
-            <MyQrCard loginId={p.me.data.loginId} />
-          </div>
-        )}
-        <PushToggle />
-        <NotificationSettingsSection />
-        <Link className="btn btn-sm" to="/permissions">
-          권한 안내 다시 보기
-        </Link>
-      </section>
-      <button className="btn btn-danger btn-block" onClick={() => void logout()}>
-        로그아웃
-      </button>
+      {editing && me && <EditProfileSheet me={me} onChange={(m) => p.me.setData(() => m)} onClose={() => setEditing(false)} />}
     </main>
   );
 }

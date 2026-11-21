@@ -6,7 +6,6 @@ import { useQuery } from '../../lib/useQuery';
 
 const ITEMS: { key: keyof NotificationSettings; label: string }[] = [
   { key: 'follow', label: '누가 나를 팔로우했을 때' },
-  { key: 'buried', label: '친구가 새 추억을 묻었을 때' },
   { key: 'opened', label: '친구가 내 추억을 열었을 때' },
 ];
 

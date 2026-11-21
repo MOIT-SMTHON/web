@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { ApiError } from '../../api/client';
 import { friendsApi } from '../../api/endpoints';
 import type { FollowStatus, FollowUser } from '../../api/types';
 import { useQuery } from '../../lib/useQuery';
@@ -9,20 +8,17 @@ export type FriendsTab = 'friends' | 'followers' | 'following';
 /** 목록의 한 사람을 팔로우/취소 응답으로 바꾼다 (followedAt·isNew는 그대로 둔다) */
 const patch = (list: FollowUser[], r: FollowStatus) => list.map((u) => (u.id === r.id ? { ...u, ...r } : u));
 
-/** 친구 화면 데이터: 친구 / 나를 팔로우한 사람 / 내가 팔로우한 사람 + 아이디 검색 + 팔로우·취소 */
-export function useFriends() {
+/** 친구 화면 데이터: 친구 / 나를 팔로우한 사람 / 내가 팔로우한 사람 + 팔로우·취소. initialTab: 주소(?tab=)로 고른 탭 */
+export function useFriends(initialTab?: FriendsTab) {
   const friends = useQuery(() => friendsApi.list(), []);
   const followers = useQuery(() => friendsApi.followers(), []);
   const following = useQuery(() => friendsApi.following(), []);
-  const [tab, setTab] = useState<FriendsTab>('friends');
-  const [result, setResult] = useState<FollowStatus | null>(null);
-  const [searchError, setSearchError] = useState<string | null>(null);
+  const [tab, setTab] = useState<FriendsTab>(initialTab ?? 'friends');
   const [listError, setListError] = useState<string | null>(null);
-  const [searching, setSearching] = useState(false);
   const [busyId, setBusyId] = useState<number | null>(null);
 
   // 새 팔로워가 있으면 처음엔 팔로워 목록을 연다 (사용자가 고른 뒤엔 그대로)
-  const picked = useRef(false);
+  const picked = useRef(!!initialTab);
   useEffect(() => {
     if (!picked.current && followers.data?.newCount) setTab('followers');
   }, [followers.data]);
@@ -46,24 +42,8 @@ export function useFriends() {
   /** 탭 배지용: 봤음 처리 뒤엔 0 */
   const newFollowerCount = seen ? 0 : (followers.data?.newCount ?? 0);
 
-  const search = async (loginId: string) => {
-    const q = loginId.trim().toLowerCase();
-    if (!q) return;
-    setSearching(true);
-    setSearchError(null);
-    setResult(null);
-    try {
-      setResult(await friendsApi.search(q));
-    } catch (e) {
-      setSearchError(e instanceof ApiError && e.code === 'NOT_FOUND' ? '그 아이디의 사용자가 없어요' : (e as Error).message);
-    } finally {
-      setSearching(false);
-    }
-  };
-
-  /** 팔로우/취소 후 응답으로 모든 목록을 바로 고친다. 친구 목록은 서버에서 다시 받는다 */
+  /** 팔로우/취소 후 응답으로 목록을 바로 고친다. 친구 목록은 서버에서 다시 받는다 */
   const apply = (r: FollowStatus) => {
-    setResult((cur) => (cur?.id === r.id ? r : cur));
     followers.setData((d) => d && { ...d, followers: patch(d.followers, r) });
     following.setData((d) => {
       if (!d) return d;
@@ -87,11 +67,9 @@ export function useFriends() {
     }
   };
 
-  /** 검색 결과의 팔로우 버튼 */
-  const toggleFollow = (u: FollowStatus) => run(u, !u.iFollow, (m) => setSearchError(m || null));
   /** 팔로워·팔로잉 목록의 버튼 */
   const follow = (u: FollowStatus) => run(u, true, (m) => setListError(m || null));
   const unfollow = (u: FollowStatus) => run(u, false, (m) => setListError(m || null));
 
-  return { friends, followers, newFollowerCount, following, tab, selectTab, result, searchError, listError, searching, search, toggleFollow, follow, unfollow, busyId };
+  return { friends, followers, newFollowerCount, following, tab, selectTab, listError, follow, unfollow, busyId };
 }

@@ -83,7 +83,7 @@ export function LockPicker({ f }: { f: BuryForm }) {
       <details className="time-lock">
         <summary>시간 잠금 (선택)</summary>
         <div className="stack">
-          <span className="hint">이 시간 이후에만 열려요. 그 전에는 남은 시간이 보여요</span>
+          <span className="hint">이 시각이 되기 전까지는 친구에게 보이지 않아요 (지도에도 안 나타나요). 시각이 지나면 저절로 나타나요</span>
           <div className="row">
             <input className="input" type="datetime-local" min={minDateTimeLocal()} value={f.openAt} onChange={(e) => f.setOpenAt(e.target.value)} aria-label="열리는 시간" />
             {f.openAt && (

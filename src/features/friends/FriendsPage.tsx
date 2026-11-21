@@ -1,87 +1,57 @@
-import { useState, type FormEvent } from 'react';
-import { useAuth } from '../../auth/AuthProvider';
+/** 친구 목록 (/friends?tab=friends|followers|following): 친구 / 팔로워 / 팔로잉 + 이름으로 거르기 + 친구 묶음. 사람을 누르면 프로필 */
+import { useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { PageHeader } from '../../components/common/PageHeader';
 import { Empty, ErrorState, Loading } from '../../components/common/States';
 import { Avatar } from '../../components/user/Avatar';
-import type { FollowStatus } from '../../api/types';
-import { useFriends } from './useFriends';
+import type { User } from '../../api/types';
+import { useFriends, type FriendsTab } from './useFriends';
 import { FollowList } from './FollowList';
 import { FriendGroupsSection } from './FriendGroupsSection';
-import { MyQrCard } from './MyQrCard';
 import './friends.css';
 
-function followLabel(u: FollowStatus) {
-  if (u.friend) return '친구 · 팔로우 취소';
-  if (u.iFollow) return '팔로우 중 · 취소';
-  if (u.followsMe) return '맞팔로우';
-  return '팔로우';
-}
+const TABS: FriendsTab[] = ['friends', 'followers', 'following'];
 
 export function FriendsPage() {
-  const { user } = useAuth();
-  const f = useFriends();
+  const [params, setParams] = useSearchParams();
+  const fromUrl = params.get('tab') as FriendsTab | null;
+  const f = useFriends(fromUrl && TABS.includes(fromUrl) ? fromUrl : undefined);
   const [q, setQ] = useState('');
+  const needle = q.trim().toLowerCase();
+  const match = <T extends User>(list: T[]) =>
+    needle ? list.filter((u) => u.nickname.toLowerCase().includes(needle) || u.loginId.includes(needle)) : list;
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    void f.search(q);
+  const select = (t: FriendsTab) => {
+    f.selectTab(t);
+    setParams(t === 'friends' ? {} : { tab: t }, { replace: true });
   };
+  const friends = f.friends.data && match(f.friends.data);
 
   return (
     <main className="page">
-      <PageHeader title="친구" />
-      <section className="card">
-        <span className="label">내 아이디</span>
-        <div className="row-between">
-          <strong>{user?.loginId}</strong>
-          <button className="btn btn-sm" onClick={() => user && navigator.clipboard?.writeText(user.loginId)}>
-            복사
-          </button>
-        </div>
-        <p className="hint">친구에게 아이디나 QR을 보여 주세요. 서로 팔로우하면 친구가 되고, 서로의 추억을 발견할 수 있어요.</p>
-        {user && <MyQrCard loginId={user.loginId} />}
-      </section>
-
-      <section className="stack">
-        <form className="row" onSubmit={submit}>
-          <input className="input" placeholder="친구 아이디로 찾기" autoCapitalize="none" value={q} onChange={(e) => setQ(e.target.value)} aria-label="친구 아이디" />
-          <button className="btn" disabled={!q.trim() || f.searching}>
-            찾기
-          </button>
-        </form>
-        {f.searchError && <p className="error-text">{f.searchError}</p>}
-        {f.result && (
-          <div className="card user-row">
-            <Avatar user={f.result} />
-            <div className="grow">
-              <strong>{f.result.nickname}</strong>
-              <span className="hint">
-                @{f.result.loginId}
-                {f.result.followsMe && !f.result.iFollow ? ' · 나를 팔로우해요' : ''}
-              </span>
-            </div>
-            {f.result.id !== user?.id && (
-              <button className={`btn btn-sm${f.result.iFollow ? '' : ' btn-primary'}`} disabled={f.busyId === f.result.id} onClick={() => void f.toggleFollow(f.result!)}>
-                {followLabel(f.result)}
-              </button>
-            )}
-          </div>
-        )}
-      </section>
-
+      <PageHeader
+        title="친구"
+        back="/me"
+        right={
+          <Link className="btn btn-sm" to="/friends/add">
+            ＋ 친구 추가
+          </Link>
+        }
+      />
       <section className="stack">
         <div className="segmented" role="tablist" aria-label="친구 목록">
-          <button role="tab" aria-pressed={f.tab === 'friends'} aria-selected={f.tab === 'friends'} onClick={() => f.selectTab('friends')}>
+          <button role="tab" aria-pressed={f.tab === 'friends'} aria-selected={f.tab === 'friends'} onClick={() => select('friends')}>
             친구 {f.friends.data?.length ?? ''}
           </button>
-          <button role="tab" aria-pressed={f.tab === 'followers'} aria-selected={f.tab === 'followers'} onClick={() => f.selectTab('followers')}>
+          <button role="tab" aria-pressed={f.tab === 'followers'} aria-selected={f.tab === 'followers'} onClick={() => select('followers')}>
             팔로워 {f.followers.data?.followers.length ?? ''}
             {f.newFollowerCount > 0 && <span className="count-badge" aria-label={`새 팔로워 ${f.newFollowerCount}명`}>{f.newFollowerCount}</span>}
           </button>
-          <button role="tab" aria-pressed={f.tab === 'following'} aria-selected={f.tab === 'following'} onClick={() => f.selectTab('following')}>
+          <button role="tab" aria-pressed={f.tab === 'following'} aria-selected={f.tab === 'following'} onClick={() => select('following')}>
             팔로잉 {f.following.data?.following.length ?? ''}
           </button>
         </div>
+        <input className="input" type="search" placeholder="이름이나 아이디로 거르기" value={q} onChange={(e) => setQ(e.target.value)} aria-label="목록에서 찾기" />
 
         {f.tab === 'friends' ? (
           <>
@@ -91,25 +61,34 @@ export function FriendsPage() {
             ) : f.friends.error ? (
               <ErrorState error={f.friends.error} onRetry={f.friends.reload} />
             ) : !f.friends.data?.length ? (
-              <Empty>아직 친구가 없어요. 아이디로 친구를 찾아 팔로우해 보세요.</Empty>
+              <Empty>
+                아직 친구가 없어요.
+                <Link className="btn btn-primary btn-sm" to="/friends/add">
+                  친구 추가하기
+                </Link>
+              </Empty>
+            ) : !friends?.length ? (
+              <Empty>찾는 사람이 없어요</Empty>
             ) : (
               <ul className="list">
-                {f.friends.data.map((u) => (
-                  <li key={u.id} className="user-row">
-                    <Avatar user={u} />
-                    <div className="grow">
-                      <strong>{u.nickname}</strong>
-                      <span className="hint">@{u.loginId}</span>
-                    </div>
+                {friends.map((u) => (
+                  <li key={u.id}>
+                    <Link className="user-row user-link" to={`/u/${u.loginId}`}>
+                      <Avatar user={u} />
+                      <div className="grow">
+                        <strong>{u.nickname}</strong>
+                        <span className="hint">@{u.loginId}</span>
+                      </div>
+                    </Link>
                   </li>
                 ))}
               </ul>
             )}
           </>
         ) : f.tab === 'followers' ? (
-          <FollowList kind="followers" q={f.followers} items={f.followers.data?.followers} f={f} />
+          <FollowList kind="followers" q={f.followers} items={f.followers.data?.followers} f={f} filter={match} />
         ) : (
-          <FollowList kind="following" q={f.following} items={f.following.data?.following} f={f} />
+          <FollowList kind="following" q={f.following} items={f.following.data?.following} f={f} filter={match} />
         )}
       </section>
 

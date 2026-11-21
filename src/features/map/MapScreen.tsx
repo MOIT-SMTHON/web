@@ -6,6 +6,8 @@ import { EdgeArrows, type EdgeTarget } from '../../components/map/EdgeArrows';
 import { KakaoMap, toKakao } from '../../components/map/KakaoMap';
 import { MapOverlay } from '../../components/map/MapShapes';
 import { MyLocationDot } from '../../components/map/MyLocationDot';
+import { Avatar } from '../../components/user/Avatar';
+import { useAuth } from '../../auth/AuthProvider';
 import { moveToward } from '../../lib/geo';
 import { REVEAL_RADIUS_M } from '../../lib/stages';
 import type { LatLng } from '../../location/types';
@@ -36,6 +38,7 @@ export function MapScreen() {
   const m = useMapPage();
   const navigate = useNavigate();
   const newFollowers = useNewFollowerCount();
+  const { user } = useAuth();
   // 내 방향: 지도 화면이 떠 있는 동안만 센서를 듣는다. 데모 위치일 땐 GPS 이동 방향은 쓰지 않는다
   const heading = useHeading({ active: true, gps: m.loc.source === 'demo' ? null : m.loc.realCoords });
   const [params, setParams] = useSearchParams();
@@ -164,15 +167,11 @@ export function MapScreen() {
                 ) : (
                   <span />
                 )}
-                <div className="row">
-                  <Link className="btn btn-sm map-chip" to="/friends" aria-label={newFollowers ? `친구, 새 팔로워 ${newFollowers}명` : undefined}>
-                    친구
-                    {newFollowers > 0 && <span className="count-badge">{newFollowers > 99 ? '99+' : newFollowers}</span>}
-                  </Link>
-                  <Link className="btn btn-sm map-chip" to="/me">
-                    내 정보
-                  </Link>
-                </div>
+                {/* 내 프로필 (친구·설정도 여기서). 새 팔로워가 있으면 배지 */}
+                <Link className="map-profile" to="/me" aria-label={newFollowers ? `내 프로필, 새 팔로워 ${newFollowers}명` : '내 프로필'}>
+                  {user ? <Avatar user={user} size={40} /> : <span className="avatar" style={{ width: 40, height: 40 }} />}
+                  {newFollowers > 0 && <span className="count-badge map-profile-badge">{newFollowers > 99 ? '99+' : newFollowers}</span>}
+                </Link>
               </div>
               {m.alert && (
                 <button

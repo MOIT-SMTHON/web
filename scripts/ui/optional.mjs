@@ -68,7 +68,8 @@ try {
   await login(A, idA);
   await A.waitForFunction(() => location.pathname === '/', { timeout: 10000 });
   await A.goto(`${APP}/me`, { waitUntil: 'networkidle0' });
-  const input = await A.waitForSelector('input[type=file][accept="image/*"]');
+  await clickText(A, 'button', '프로필 편집');
+  const input = await A.waitForSelector('.sheet input[type=file][accept="image/*"]');
   await input.uploadFile(`${HERE}fixture.jpg`);
   await A.waitForSelector('.avatar-btn img.avatar', { timeout: 20000 });
   check(true, '프로필 사진 올리기 → 사진 표시');
@@ -82,10 +83,14 @@ try {
   await clickText(A, 'button', '저장');
   await waitText(A, '새이름A');
   check((await call('/me', a.accessToken)).nickname === '새이름A', '닉네임 바꾸기');
+  await A.goto(`${APP}/friends/add`, { waitUntil: 'networkidle0' });
   await clickText(A, 'button', '내 QR 보기');
   await A.waitForSelector('.qr-img svg', { timeout: 5000 });
   check(true, '내 QR 표시');
   await shot(A, 'opt-01-profile');
+  await A.goto(`${APP}/me`, { waitUntil: 'networkidle0' });
+  await clickText(A, 'button', '프로필 편집');
+  await A.waitForSelector('.sheet .avatar-btn');
   await clickText(A, 'button', '프로필 사진 지우기');
   await A.waitForFunction(() => !document.querySelector('.avatar-btn img'), { timeout: 8000 });
   check(!(await call('/me', a.accessToken)).profileImageUrl, '프로필 사진 지우기');
@@ -158,8 +163,8 @@ try {
   await C.goto(`${APP}/add/${idA}`, { waitUntil: 'networkidle0' });
   await C.waitForFunction(() => location.pathname === '/login', { timeout: 8000 });
   await login(C, idC);
-  await C.waitForFunction((p) => location.pathname === p, { timeout: 10000 }, `/add/${idA}`);
-  check(true, '로그인 후 /add/아이디 로 돌아옴');
+  await C.waitForFunction((p) => location.pathname === p, { timeout: 10000 }, `/u/${idA}`);
+  check(true, '로그인 후 /add/아이디 → 그 사람 프로필(/u/아이디)로');
   await waitText(C, '새이름A');
   await clickText(C, 'button', '팔로우');
   await waitText(C, '팔로우했어요');

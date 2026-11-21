@@ -11,6 +11,9 @@ import { CapsulePage } from './features/capsule/CapsulePage';
 import { FriendsPage } from './features/friends/FriendsPage';
 import { ProfilePage } from './features/profile/ProfilePage';
 import { AddFriendPage } from './features/friends/AddFriendPage';
+import { AddFriendSearchPage } from './features/friends/AddFriendSearchPage';
+import { UserProfilePage } from './features/profile/UserProfilePage';
+import { SettingsPage } from './features/profile/SettingsPage';
 import { clearReturnToIfAt, peekReturnTo, rememberReturnTo } from './lib/returnTo';
 
 /** 앱(안드로이드 웹뷰) 메시지 연결: ready 알림, openCapsule → 지도에서 그 캡슐로 */
@@ -69,7 +72,10 @@ export function App() {
             <Route path="/capsules/new" element={<BuryPage />} />
             <Route path="/capsules/:id" element={<CapsulePage />} />
             <Route path="/friends" element={<FriendsPage />} />
+            <Route path="/friends/add" element={<AddFriendSearchPage />} />
             <Route path="/me" element={<ProfilePage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/u/:loginId" element={<UserProfilePage />} />
             <Route path="/add/:loginId" element={<AddFriendPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

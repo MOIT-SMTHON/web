@@ -5,6 +5,7 @@
  * 지도에는 목표 하나의 원만 그리므로, 추억이 여러 개여도 지도는 어지럽지 않다.
  */
 import { useState } from 'react';
+import { hiddenUntilText } from '../../lib/format';
 import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
 import { formatDistance } from '../../lib/geo';
 import { DISCOVER_RADIUS_M, OPEN_RADIUS_M, POOR_ACCURACY_M, REVEAL_RADIUS_M } from '../../lib/stages';
@@ -46,7 +47,8 @@ function nextStep(c: MapCapsule): { title: string; detail: string } {
     case 'OPENED':
       return { title: '내가 연 추억', detail: '언제든 다시 볼 수 있어요' };
     case 'MINE':
-      return { title: '내가 묻은 추억', detail: '언제든 다시 볼 수 있어요' };
+      // 시간 잠금: 그 시각 전까지는 친구에게 안 보인다 (서버가 nearby·watch에서 뺌)
+      return { title: '내가 묻은 추억', detail: hiddenUntilText(c.openAt) || '언제든 다시 볼 수 있어요' };
   }
 }
 

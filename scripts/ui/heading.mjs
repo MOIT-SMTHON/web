@@ -121,7 +121,7 @@ try {
     await page.evaluate(() => { window.__hidden = false; document.dispatchEvent(new Event('visibilitychange')); });
     await sleep(300);
     check((await page.evaluate(() => window.__listeners.deviceorientation)) > 0, '다시 보이면 다시 들음');
-    await page.evaluate(() => [...document.querySelectorAll('a')].find((a) => a.textContent.includes('내 정보')).click());
+    await page.click('a.map-profile');
     await page.waitForFunction(() => location.pathname === '/me');
     await sleep(300);
     const away = await page.evaluate(() => ({ ...window.__listeners }));

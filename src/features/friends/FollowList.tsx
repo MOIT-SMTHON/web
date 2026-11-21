@@ -1,4 +1,5 @@
 /** 나를 팔로우한 사람 / 내가 팔로우한 사람 목록 */
+import { Link } from 'react-router';
 import type { FollowUser } from '../../api/types';
 import { Empty, ErrorState, Loading } from '../../components/common/States';
 import { Avatar } from '../../components/user/Avatar';
@@ -13,7 +14,8 @@ interface Props {
   f: ReturnType<typeof useFriends>;
 }
 
-export function FollowList({ kind, q, items, f }: Props) {
+export function FollowList({ kind, q, items: all, f, filter = (x) => x }: Props & { filter?(list: FollowUser[]): FollowUser[] }) {
+  const items = all && filter(all);
   const followers = kind === 'followers';
   return (
     <>
@@ -27,6 +29,8 @@ export function FollowList({ kind, q, items, f }: Props) {
         <Loading />
       ) : q.error ? (
         <ErrorState error={q.error} onRetry={q.reload} />
+      ) : all?.length && !items?.length ? (
+        <Empty>찾는 사람이 없어요</Empty>
       ) : !items?.length ? (
         <Empty>{followers ? '아직 나를 팔로우한 사람이 없어요. 아이디나 QR을 친구에게 보여 주세요.' : '아직 팔로우한 사람이 없어요.'}</Empty>
       ) : (
@@ -36,19 +40,21 @@ export function FollowList({ kind, q, items, f }: Props) {
             const isNew = followers && u.isNew;
             return (
               <li key={u.id} className={`user-row follow-row${isNew ? ' follow-row--new' : ''}`}>
-                <Avatar user={u} />
-                <div className="grow">
-                  <strong className="follow-name">
-                    <span className="follow-nick">{u.nickname}</span>
-                    {isNew && <span className="tag tag--new">새 팔로워</span>}
-                    {!followers && u.iFollow && !u.followsMe && <span className="tag tag--muted">대기 중</span>}
-                    {!followers && !u.iFollow && <span className="tag tag--muted">취소됨</span>}
-                  </strong>
-                  <span className="hint follow-meta">@{u.loginId}</span>
-                  <span className="hint follow-meta">
-                    {formatDate(u.followedAt)} {followers ? '나를 팔로우' : '팔로우'}
-                  </span>
-                </div>
+                <Link className="user-link grow-link" to={`/u/${u.loginId}`}>
+                  <Avatar user={u} />
+                  <div className="grow">
+                    <strong className="follow-name">
+                      <span className="follow-nick">{u.nickname}</span>
+                      {isNew && <span className="tag tag--new">새 팔로워</span>}
+                      {!followers && u.iFollow && !u.followsMe && <span className="tag tag--muted">대기 중</span>}
+                      {!followers && !u.iFollow && <span className="tag tag--muted">취소됨</span>}
+                    </strong>
+                    <span className="hint follow-meta">@{u.loginId}</span>
+                    <span className="hint follow-meta">
+                      {formatDate(u.followedAt)} {followers ? '나를 팔로우' : '팔로우'}
+                    </span>
+                  </div>
+                </Link>
                 {u.friend ? (
                   <span className="tag">친구</span>
                 ) : followers ? (

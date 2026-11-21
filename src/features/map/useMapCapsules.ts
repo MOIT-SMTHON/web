@@ -48,6 +48,7 @@ export function useMapCapsules(known: KnownCapsule[] | undefined, nearby: Nearby
         owner: k.owner,
         createdAt: k.createdAt,
         openedAt: k.openedAt,
+        openAt: k.openAt ?? undefined,
         mine: k.stage === 'MINE',
       });
     }
@@ -69,7 +70,7 @@ export function useMapCapsules(known: KnownCapsule[] | undefined, nearby: Nearby
         createdAt: n.createdAt ?? prev?.createdAt,
         openedAt: prev?.openedAt,
         lock: n.lock,
-        openAt: n.openAt,
+        openAt: n.openAt ?? prev?.openAt,
         mine: n.stage === 'MINE',
       });
     }

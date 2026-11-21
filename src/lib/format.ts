@@ -8,6 +8,20 @@ export function formatDate(iso: string | undefined | null): string {
   return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** "11월 21일 18:05" — 시간 잠금 안내용 */
+export function formatMonthDayTime(iso: string | undefined | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** 내 시간 잠금 추억: 아직 친구에게 안 보이면 "11월 21일 18:05부터 친구에게 보여요", 아니면 '' */
+export function hiddenUntilText(openAt: string | undefined | null, now = Date.now()): string {
+  if (!openAt || new Date(openAt).getTime() <= now) return '';
+  return `${formatMonthDayTime(openAt)}부터 친구에게 보여요`;
+}
+
 export function formatDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

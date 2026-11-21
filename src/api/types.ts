@@ -13,6 +13,8 @@ export interface TokenResponse {
 }
 
 export interface MeResponse extends User {
+  /** 소개 글 (80자, 없으면 null) */
+  bio?: string | null;
   stats: {
     buriedCount: number;
     openedCount: number;
@@ -50,14 +52,28 @@ export interface FollowingResponse {
   pendingCount: number;
 }
 
-/** 계정 단위 알림 설정 (기기 푸시 구독과 별개, 기본 모두 켜짐) */
+/**
+ * 계정 단위 알림 설정 (기기 푸시 구독과 별개, 기본 모두 켜짐).
+ * "친구가 새 추억을 묻음" 알림은 없어졌다 (추억은 근처에서 갑자기 발견돼야 하므로). 서버 응답의 buried는 호환용 null
+ */
 export interface NotificationSettings {
   /** 누가 나를 팔로우함 */
   follow: boolean;
-  /** 친구가 새 추억을 묻음 */
-  buried: boolean;
   /** 친구가 내 추억을 엶 */
   opened: boolean;
+}
+
+/** GET /users/{loginId}/profile */
+export interface UserProfile extends FollowStatus {
+  bio: string | null;
+  /** 내 프로필일 때만 숫자. 다른 사람이면 null (누가 추억을 몇 개 묻었는지 미리 알 수 없게) */
+  buriedCount: number | null;
+  followerCount: number;
+  followingCount: number;
+  /** 나와 그 사람 모두와 친구인 사람 */
+  mutualFriendCount: number;
+  /** 그중 최대 3명 */
+  mutualFriendsPreview: User[];
 }
 
 export type Stage = 'FOG' | 'REVEALED' | 'OPENABLE' | 'OPENED' | 'MINE';
@@ -107,6 +123,8 @@ export interface KnownCapsule {
   owner?: User;
   createdAt: string;
   openedAt?: string;
+  /** 내 캡슐의 시간 잠금 (서버가 줄 때만) */
+  openAt?: string | null;
 }
 
 export interface MyCapsuleItem {
@@ -123,6 +141,8 @@ export interface MyCapsuleItem {
   audioCount: number;
   thumbnailUrl?: string;
   openedCount: number;
+  /** 시간 잠금: 이 시각부터 친구에게 보임 (서버가 줄 때만) */
+  openAt?: string | null;
 }
 
 export interface OpenedCapsuleItem {
@@ -169,6 +189,8 @@ export interface CapsuleContent {
   editableUntil?: string;
   /** 잠금 질문 문구 */
   lockQuestion?: string;
+  /** 내 캡슐의 시간 잠금: 이 시각부터 친구에게 보임 (서버가 줄 때만) */
+  openAt?: string | null;
 }
 
 export interface UpdateCapsuleRequest {

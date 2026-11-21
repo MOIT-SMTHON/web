@@ -143,3 +143,4 @@ a.btn-primary { color: var(--color-on-primary); }
 .switch:disabled { opacity: 0.6; cursor: default; }
 .switch:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .btn .count-badge { margin-left: 0; }
+.self-start { align-self: flex-start; }

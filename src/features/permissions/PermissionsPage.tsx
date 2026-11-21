@@ -65,7 +65,10 @@ export function PermissionsPage() {
           <strong>🔔 알림</strong>
           <span className="hint">{badge(notif)}</span>
         </div>
-        <p className="muted">근처에서 추억이 발견되거나, 친구가 새 추억을 묻거나 내 추억을 열면 알려드려요.</p>
+        <p className="muted">
+          누가 나를 팔로우하거나 친구가 내 추억을 열면 알려 드려요.
+          {isInApp() && ' 앱에서는 근처에서 추억이 발견될 때도 알려 드려요.'}
+        </p>
         {notifError && <p className="hint">{notifError}</p>}
         {notif === 'unsupported' && isIOS() && !isStandalone() && (
           <p className="hint">아이폰은 Safari 공유 버튼 › "홈 화면에 추가"로 설치한 앱에서만 알림을 쓸 수 있어요.</p>

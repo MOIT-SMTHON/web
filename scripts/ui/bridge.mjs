@@ -65,7 +65,7 @@ try {
   check(iconInView, '…그리고 지도가 그 캡슐 위치로 이동');
   // 지도를 끌면 화면 밖 → 가장자리 화살표? (발견 중인 캡슐만 대상이라 여기선 확인 생략)
   // 로그아웃 → auth null
-  await page.goto(APP + '/me', { waitUntil: 'networkidle0' });
+  await page.goto(APP + '/settings', { waitUntil: 'networkidle0' });
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('로그아웃')).click());
   await sleep(500);
   sent = await page.evaluate(() => window.__sent);

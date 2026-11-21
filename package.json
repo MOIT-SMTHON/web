@@ -14,7 +14,8 @@
     "test:optional": "node scripts/ui/optional.mjs",
     "test:follows": "node scripts/ui/follows.mjs",
     "test:heading": "node scripts/ui/heading.mjs",
-    "test:capture": "node scripts/ui/capture.mjs"
+    "test:capture": "node scripts/ui/capture.mjs",
+    "test:profile": "node scripts/ui/profile.mjs"
   },
   "dependencies": {
     "qrcode": "^1.5.4",

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import type { CapsuleContent } from '../../api/types';
 import { Avatar } from '../../components/user/Avatar';
-import { formatDate } from '../../lib/format';
+import { formatDate, hiddenUntilText } from '../../lib/format';
 
 const VIS: Record<string, string> = { FRIENDS: '친구 전체 공개', SELECTED: '일부 친구 공개', PRIVATE: '나만 보기' };
 const LOCK: Record<string, string> = { NONE: '잠금 없음', QUESTION: '질문 잠금', CUSTOM: '직접 쓴 질문', PIN: '비밀번호' };
@@ -60,6 +60,7 @@ export function MemoryCard({ c, isMine }: { c: CapsuleContent; isMine: boolean }
         </div>
       )}
 
+      {isMine && hiddenUntilText(c.openAt) && <p className="chip self-start">⏳ {hiddenUntilText(c.openAt)}</p>}
       {isMine && c.visibility && (
         <p className="hint">
           {VIS[c.visibility]}
