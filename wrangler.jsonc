@@ -1,0 +1,11 @@
+// Cloudflare Workers(정적 자산) 배포 설정. 대시보드의 Project name과 "name"이 같아야 함.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "moit",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // 없는 경로(/capsules/123 등)는 index.html로 → React Router가 처리 (새로고침 404 방지)
+    "not_found_handling": "single-page-application"
+  }
+}
