@@ -1,0 +1,36 @@
+# 테스트
+
+모든 테스트는 **배포된 백엔드·R2**에 실제로 요청하고, `test_`로 시작하는 계정을 새로 만듭니다.
+
+| 명령 | 하는 일 |
+|---|---|
+| `npm run test:api` | API 스모크 테스트 44개 (가입 → 친구 → 묻기·업로드 → 단계 변화 → 잠금 열기 등) |
+| `npm run test:ui` | headless Chrome 화면 E2E 세 묶음: 메인 흐름(`ui`), 동영상(`media`), 앱 메시지 규약(`bridge`). `npm run dev`를 켠 상태에서 |
+| `npm run test:voice` | 음성 녹음 E2E. 실제 마이크를 쓰려고 Chrome **창을 띄움** (headless는 이 Mac에서 `getUserMedia`가 멈춤). `VOICE_FAKE=1`이면 가짜 장치 |
+
+- 다른 주소를 대상으로: `APP_URL=https://moit.smthon.workers.dev npm run test:ui`
+- Chrome 경로: `CHROME_PATH`, 스크린샷: `.scratch/shots/`
+
+## 확인한 것 (2026-11-21)
+
+| 대상 | 결과 |
+|---|---|
+| `test:api` | 44개 통과 — 단계 변화(450/350/150/50m), 잠금 열기·5회 실패 대기, 500m 밖 위치 거부, 공개 범위, 미디어 개수·길이 제한 |
+| `test:ui` (5173 · 4173 · 배포 주소) | 세 묶음 모두 통과 — 가입 → 친구 → 묻기 → 데모 모드로 발견 → 열기, 동영상 업로드·재생, 앱 메시지 규약 |
+| `test:voice` (PC Chrome, 실제 마이크) | 녹음 → 업로드 → 묻기 → 재생 통과 |
+
+## 확인하지 못한 것 (실기기 필요)
+
+- 폰에서의 음성 녹음 (iOS Safari의 audio/mp4, 안드로이드 웹뷰)
+- 아이폰 PWA·안드로이드 웹뷰 실기기, HEIC 사진, 아이폰↔안드로이드 교차 재생, 실제 걷기
+- 사진 5장 / 2분 동영상처럼 큰 파일의 업로드 시간
+
+## 테스트 계정 정리
+
+테스트 계정은 모두 아이디가 `test_`로 시작하고 비밀번호는 `test-password-123`입니다. 캡슐·팔로우·열람 기록은 사용자를 지우면 같이 지워집니다.
+
+```sql
+DELETE FROM users WHERE login_id LIKE 'test\_%';
+```
+
+R2에 올라간 테스트 파일은 버킷에 남으니 필요하면 직접 지웁니다.
