@@ -4,6 +4,9 @@ import type { CapsuleContent } from '../../api/types';
 import { Avatar } from '../../components/user/Avatar';
 import { formatDate } from '../../lib/format';
 
+const VIS: Record<string, string> = { FRIENDS: '친구 전체 공개', SELECTED: '일부 친구 공개', PRIVATE: '나만 보기' };
+const LOCK: Record<string, string> = { NONE: '잠금 없음', QUESTION: '질문 잠금', CUSTOM: '직접 쓴 질문', PIN: '비밀번호' };
+
 export function MemoryCard({ c, isMine }: { c: CapsuleContent; isMine: boolean }) {
   const photos = c.media.filter((m) => m.mediaType === 'PHOTO').sort((a, b) => a.sortOrder - b.sortOrder);
   const video = c.media.find((m) => m.mediaType === 'VIDEO');
@@ -55,6 +58,14 @@ export function MemoryCard({ c, isMine }: { c: CapsuleContent; isMine: boolean }
           <span className="label">🎙 음성</span>
           <audio src={audio.url} controls className="audio-full" preload="metadata" />
         </div>
+      )}
+
+      {isMine && c.visibility && (
+        <p className="hint">
+          {VIS[c.visibility]}
+          {c.visibility === 'SELECTED' && c.viewers?.length ? ` (${c.viewers.map((v) => v.nickname).join(', ')})` : ''} · {LOCK[c.lockType ?? 'NONE']}
+          {c.lockQuestion ? ` "${c.lockQuestion}"` : ''}
+        </p>
       )}
 
       {isMine && (

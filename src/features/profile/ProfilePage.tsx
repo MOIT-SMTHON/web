@@ -3,15 +3,18 @@ import { Link } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { PageHeader } from '../../components/common/PageHeader';
 import { Empty, ErrorState, Loading } from '../../components/common/States';
-import { Avatar } from '../../components/user/Avatar';
 import { CapsuleIcon } from '../../components/capsule/CapsuleIcon';
 import { useLocation } from '../../location/LocationProvider';
 import { formatDate, mediaSummary } from '../../lib/format';
 import { useProfile } from './useProfile';
+import { ProfileEditor } from './ProfileEditor';
+import { MyQrCard } from '../friends/MyQrCard';
+import { PushToggle } from './PushToggle';
+import '../friends/friends.css';
 import './profile.css';
 
 const VIS: Record<string, string> = { FRIENDS: '친구 전체', SELECTED: '일부 친구', PRIVATE: '나만' };
-const LOCK: Record<string, string> = { NONE: '잠금 없음', QUESTION: '질문 잠금', PIN: '비밀번호' };
+const LOCK: Record<string, string> = { NONE: '잠금 없음', QUESTION: '질문 잠금', CUSTOM: '직접 쓴 질문', PIN: '비밀번호' };
 
 export function ProfilePage() {
   const { logout } = useAuth();
@@ -24,13 +27,7 @@ export function ProfilePage() {
       <PageHeader title="내 정보" />
       {p.me.data ? (
         <section className="card">
-          <div className="user-row">
-            <Avatar user={p.me.data} size={48} />
-            <div className="grow">
-              <strong>{p.me.data.nickname}</strong>
-              <span className="hint">@{p.me.data.loginId}</span>
-            </div>
-          </div>
+          <ProfileEditor me={p.me.data} onChange={(m) => p.me.setData(() => m)} />
           <div className="stats">
             <div>
               <strong>{p.me.data.stats.buriedCount}</strong>
@@ -129,11 +126,18 @@ export function ProfilePage() {
             </button>
           </div>
         )}
+        {p.me.data && (
+          <div className="stack">
+            <strong>친구 추가 QR</strong>
+            <MyQrCard loginId={p.me.data.loginId} />
+          </div>
+        )}
+        <PushToggle />
         <Link className="btn btn-sm" to="/permissions">
           권한 안내 다시 보기
         </Link>
       </section>
-      <button className="btn btn-danger btn-block" onClick={logout}>
+      <button className="btn btn-danger btn-block" onClick={() => void logout()}>
         로그아웃
       </button>
     </main>

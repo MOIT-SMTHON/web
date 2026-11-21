@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation as useRouterLocation, useNavigate } from 'react-router';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { LocationProvider } from './location/LocationProvider';
 import { postToApp, subscribeAppMessages } from './native/bridge';
@@ -10,6 +10,8 @@ import { BuryPage } from './features/bury/BuryPage';
 import { CapsulePage } from './features/capsule/CapsulePage';
 import { FriendsPage } from './features/friends/FriendsPage';
 import { ProfilePage } from './features/profile/ProfilePage';
+import { AddFriendPage } from './features/friends/AddFriendPage';
+import { clearReturnToIfAt, peekReturnTo, rememberReturnTo } from './lib/returnTo';
 
 /** 앱(안드로이드 웹뷰) 메시지 연결: ready 알림, openCapsule → 지도에서 그 캡슐로 */
 function AppBridge() {
@@ -27,7 +29,15 @@ function AppBridge() {
 
 function RequireAuth() {
   const { token } = useAuth();
-  if (!token) return <Navigate to="/login" replace />;
+  const here = useRouterLocation();
+  const path = here.pathname + here.search;
+  useEffect(() => {
+    if (token) clearReturnToIfAt(path);
+  }, [token, path]);
+  if (!token) {
+    rememberReturnTo(path);
+    return <Navigate to="/login" replace />;
+  }
   return (
     <LocationProvider>
       <Outlet />
@@ -39,7 +49,8 @@ function RequireAuth() {
 function PublicOnly() {
   const { token, justSignedUp } = useAuth();
   if (!token) return <Outlet />;
-  return <Navigate to={justSignedUp ? '/permissions' : '/'} replace />;
+  // 가입 직후엔 권한 안내가 먼저 (돌아갈 주소는 권한 안내의 [지도로 가기]가 쓴다)
+  return <Navigate to={justSignedUp ? '/permissions' : peekReturnTo()} replace />;
 }
 
 export function App() {
@@ -59,6 +70,7 @@ export function App() {
             <Route path="/capsules/:id" element={<CapsulePage />} />
             <Route path="/friends" element={<FriendsPage />} />
             <Route path="/me" element={<ProfilePage />} />
+            <Route path="/add/:loginId" element={<AddFriendPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

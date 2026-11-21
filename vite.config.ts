@@ -28,6 +28,8 @@ export default defineConfig(() => {
         workbox: {
           // SPA 라우팅: 새로고침해도 index.html
           navigateFallback: '/index.html',
+          // 웹 푸시 받기·알림 누르기 (public/push-sw.js)
+          importScripts: ['push-sw.js'],
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         },
       }),

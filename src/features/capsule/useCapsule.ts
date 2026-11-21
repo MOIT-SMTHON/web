@@ -90,5 +90,5 @@ export function useCapsule(id: number) {
     }
   };
 
-  return { status, content, loadError, reload: load, info, coordsReady: !!loc.coords, open, opening, justOpened, feedback };
+  return { status, content, setContent, loadError, reload: load, info, coordsReady: !!loc.coords, open, opening, justOpened, feedback };
 }

@@ -6,6 +6,7 @@
 |---|---|
 | `npm run test:api` | API 스모크 테스트 44개 (가입 → 친구 → 묻기·업로드 → 단계 변화 → 잠금 열기 등) |
 | `npm run test:ui` | headless Chrome 화면 E2E 네 묶음: 메인 흐름(`ui`), 동영상(`media`), 앱 메시지 규약(`bridge`), 추억 1·3·10개일 때 지도와 발견 목록(`discovery`). `npm run dev`를 켠 상태에서 |
+| `npm run test:optional` | "여유 있으면" 기능 화면 E2E: 프로필 사진·닉네임·QR, 친구 묶음, 직접 쓴 질문으로 열기, 24시간 이내 수정, QR 링크로 팔로우. 서버 배포 전이면 `API_URL=http://localhost:8080/api` |
 | `npm run test:voice` | 음성 녹음 E2E. 실제 마이크를 쓰려고 Chrome **창을 띄움** (headless는 이 Mac에서 `getUserMedia`가 멈춤). `VOICE_FAKE=1`이면 가짜 장치 |
 
 - 다른 주소를 대상으로: `APP_URL=https://moit.smthon.workers.dev npm run test:ui`
@@ -19,11 +20,17 @@
 | `test:ui` (5173 · 4173 · 배포 주소) | 세 묶음 모두 통과 — 가입 → 친구 → 묻기 → 데모 모드로 발견 → 열기, 동영상 업로드·재생, 앱 메시지 규약 |
 | `test:voice` (PC Chrome, 실제 마이크) | 녹음 → 업로드 → 묻기 → 재생 통과 |
 
+### "여유 있으면" 기능 (2026-11-21, 로컬 서버 + 5173)
+
+- `test:optional` 17개 통과
+- 웹 푸시: 빌드(4173) + 실제 Chrome에서 구독 → 친구가 묻기 → 서비스 워커 알림 "푸시A님이 새 추억을 묻었어요" 표시 확인 (FCM, aes128gcm)
+
 ## 확인하지 못한 것 (실기기 필요)
 
 - 폰에서의 음성 녹음 (iOS Safari의 audio/mp4, 안드로이드 웹뷰)
 - 아이폰 PWA·안드로이드 웹뷰 실기기, HEIC 사진, 아이폰↔안드로이드 교차 재생, 실제 걷기
 - 사진 5장 / 2분 동영상처럼 큰 파일의 업로드 시간
+- 아이폰 홈 화면 앱의 웹 푸시 (Apple 푸시 서버)
 
 ## 테스트 계정 정리
 

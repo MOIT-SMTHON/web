@@ -24,12 +24,15 @@ export interface FollowStatus extends User {
 
 export type Stage = 'FOG' | 'REVEALED' | 'OPENABLE' | 'OPENED' | 'MINE';
 export type Visibility = 'FRIENDS' | 'SELECTED' | 'PRIVATE';
-export type LockType = 'NONE' | 'QUESTION' | 'PIN';
+/** CUSTOM = 묻는 사람이 직접 쓴 질문 (답은 자유 입력) */
+export type LockType = 'NONE' | 'QUESTION' | 'PIN' | 'CUSTOM';
 export type MediaType = 'PHOTO' | 'VIDEO' | 'AUDIO';
-export type AnswerType = 'DATE6' | 'CHOICE';
+/** TEXT = 직접 쓴 질문의 자유 입력 답 (공백·대소문자 무시) */
+export type AnswerType = 'DATE6' | 'CHOICE' | 'TEXT';
 
 export interface LockQuestion {
-  id: number;
+  /** 직접 쓴 질문은 null */
+  id: number | null;
   text: string;
   answerType: AnswerType;
   choices?: string[] | null;
@@ -117,10 +120,31 @@ export interface CapsuleContent {
   owner: User;
   body?: string;
   media: CapsuleMedia[];
-  visibility: Visibility;
-  lockType: LockType;
-  /** 내 캡슐일 때: 연 친구 목록 */
+  /** 아래는 내 캡슐일 때만 */
+  visibility?: Visibility;
+  lockType?: LockType;
+  /** 연 친구 목록 */
   opens?: { user: User; openedAt: string }[];
+  /** SELECTED일 때 공개한 친구 */
+  viewers?: User[];
+  /** 이 시각까지 고칠 수 있음 (묻은 뒤 24시간) */
+  editableUntil?: string;
+  /** 잠금 질문 문구 */
+  lockQuestion?: string;
+}
+
+export interface UpdateCapsuleRequest {
+  body?: string;
+  placeName?: string;
+  visibility: Visibility;
+  viewerIds?: number[];
+}
+
+export interface FriendGroup {
+  id: number;
+  name: string;
+  /** 지금도 친구인 사람만 */
+  members: User[];
 }
 
 export interface FileSpec {
@@ -149,7 +173,8 @@ export type BuryLocation =
 export type LockInput =
   | { type: 'NONE' }
   | { type: 'QUESTION'; questionId: number; answer: string }
-  | { type: 'PIN'; pin: string };
+  | { type: 'PIN'; pin: string }
+  | { type: 'CUSTOM'; customQuestion: string; answer: string };
 
 export interface CreateCapsuleRequest {
   /** 내 현재 위치 (항상) */

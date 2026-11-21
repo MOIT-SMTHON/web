@@ -1,4 +1,4 @@
-/** 잠금: 없음 / 질문(서버 목록) / 비밀번호 4자리 + 시간 잠금(선택) */
+/** 잠금: 없음 / 질문(서버 목록) / 직접 쓴 질문 / 비밀번호 4자리 + 시간 잠금(선택) */
 import { lockApi } from '../../api/endpoints';
 import { LockAnswerInput } from '../../components/lock/LockAnswerInput';
 import { useQuery } from '../../lib/useQuery';
@@ -7,6 +7,7 @@ import type { BuryForm, LockMode } from './useBuryForm';
 const OPTIONS: { key: LockMode; label: string }[] = [
   { key: 'NONE', label: '잠금 없음' },
   { key: 'QUESTION', label: '질문' },
+  { key: 'CUSTOM', label: '직접 질문' },
   { key: 'PIN', label: '비밀번호' },
 ];
 
@@ -23,7 +24,10 @@ export function LockPicker({ f }: { f: BuryForm }) {
       <span className="label">잠금</span>
       <div className="segmented">
         {OPTIONS.map((o) => (
-          <button key={o.key} type="button" aria-pressed={f.lockMode === o.key} onClick={() => f.setLockMode(o.key)}>
+          <button key={o.key} type="button" aria-pressed={f.lockMode === o.key} onClick={() => {
+            if (o.key !== f.lockMode) f.setAnswer('');
+            f.setLockMode(o.key);
+          }}>
             {o.label}
           </button>
         ))}
@@ -34,7 +38,7 @@ export function LockPicker({ f }: { f: BuryForm }) {
           {questions.error && <p className="error-text">{questions.error.message}</p>}
           <select
             className="select"
-            value={f.question?.id ?? ''}
+            value={f.question?.id != null ? f.question.id : ''}
             onChange={(e) => {
               f.setQuestion(questions.data?.find((q) => q.id === Number(e.target.value)) ?? null);
               f.setAnswer('');
@@ -43,7 +47,7 @@ export function LockPicker({ f }: { f: BuryForm }) {
           >
             <option value="">질문을 골라 주세요</option>
             {questions.data?.map((q) => (
-              <option key={q.id} value={q.id}>
+              <option key={q.id} value={q.id ?? ""}>
                 {q.text}
               </option>
             ))}
@@ -54,6 +58,20 @@ export function LockPicker({ f }: { f: BuryForm }) {
               <LockAnswerInput kind={f.question} value={f.answer} onChange={f.setAnswer} />
             </>
           )}
+        </div>
+      )}
+      {f.lockMode === 'CUSTOM' && (
+        <div className="stack">
+          <input
+            className="input"
+            value={f.customQuestion}
+            onChange={(e) => f.setCustomQuestion(e.target.value)}
+            maxLength={100}
+            placeholder="예: 우리가 처음 같이 간 여행지는?"
+            aria-label="직접 쓰는 질문"
+          />
+          <span className="hint">친구들만 알 만한 질문을 적어 주세요. 여는 사람이 같은 답을 넣어야 열려요</span>
+          <LockAnswerInput kind={{ id: null, text: '직접 쓴 질문', answerType: 'TEXT' }} value={f.answer} onChange={f.setAnswer} />
         </div>
       )}
       {f.lockMode === 'PIN' && (

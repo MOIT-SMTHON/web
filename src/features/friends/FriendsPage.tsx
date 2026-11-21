@@ -5,6 +5,9 @@ import { Empty, ErrorState, Loading } from '../../components/common/States';
 import { Avatar } from '../../components/user/Avatar';
 import type { FollowStatus } from '../../api/types';
 import { useFriends } from './useFriends';
+import { FriendGroupsSection } from './FriendGroupsSection';
+import { MyQrCard } from './MyQrCard';
+import './friends.css';
 
 function followLabel(u: FollowStatus) {
   if (u.friend) return '친구 · 팔로우 취소';
@@ -34,7 +37,8 @@ export function FriendsPage() {
             복사
           </button>
         </div>
-        <p className="hint">친구에게 아이디를 알려 주세요. 서로 팔로우하면 친구가 되고, 서로의 추억을 발견할 수 있어요.</p>
+        <p className="hint">친구에게 아이디나 QR을 보여 주세요. 서로 팔로우하면 친구가 되고, 서로의 추억을 발견할 수 있어요.</p>
+        {user && <MyQrCard loginId={user.loginId} />}
       </section>
 
       <section className="stack">
@@ -86,6 +90,8 @@ export function FriendsPage() {
           </ul>
         )}
       </section>
+
+      <FriendGroupsSection />
     </main>
   );
 }

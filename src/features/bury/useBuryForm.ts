@@ -36,7 +36,7 @@ export interface PickedPlace {
   position: LatLng;
 }
 
-export type LockMode = 'NONE' | 'QUESTION' | 'PIN';
+export type LockMode = 'NONE' | 'QUESTION' | 'PIN' | 'CUSTOM';
 
 let seq = 0;
 const newId = () => `m${Date.now()}-${seq++}`;
@@ -56,6 +56,7 @@ export function useBuryForm() {
   const [lockMode, setLockMode] = useState<LockMode>('NONE');
   const [question, setQuestion] = useState<LockQuestion | null>(null);
   const [answer, setAnswer] = useState('');
+  const [customQuestion, setCustomQuestion] = useState('');
   const [pinCode, setPinCode] = useState('');
   const [openAt, setOpenAt] = useState(''); // datetime-local 값 ('' = 시간 잠금 없음)
   const [submitting, setSubmitting] = useState(false);
@@ -100,6 +101,8 @@ export function useBuryForm() {
   if (tooFar) problems.push('지금 있는 곳에서 500m 안에만 묻을 수 있어요');
   if (visibility === 'SELECTED' && viewers.length === 0) problems.push('추억을 볼 친구를 한 명 이상 골라 주세요');
   if (lockMode === 'QUESTION' && (!question || !isAnswerComplete(question, answer))) problems.push('잠금 질문과 답을 정해 주세요');
+  if (lockMode === 'CUSTOM' && !customQuestion.trim()) problems.push('잠금 질문을 적어 주세요');
+  if (lockMode === 'CUSTOM' && !isAnswerComplete({ id: null, text: '', answerType: 'TEXT' }, answer)) problems.push('질문의 답을 1~30자로 적어 주세요');
   if (lockMode === 'PIN' && !isAnswerComplete('PIN', pinCode)) problems.push('비밀번호 숫자 4자리를 넣어 주세요');
   if (openAt && new Date(openAt).getTime() <= Date.now()) problems.push('열리는 시간은 지금 이후여야 해요');
 
@@ -166,10 +169,12 @@ export function useBuryForm() {
         viewerIds: visibility === 'SELECTED' ? viewers.map((v) => v.id) : undefined,
         lock:
           lockMode === 'QUESTION'
-            ? { type: 'QUESTION', questionId: question!.id, answer }
-            : lockMode === 'PIN'
-              ? { type: 'PIN', pin: pinCode }
-              : { type: 'NONE' },
+            ? { type: 'QUESTION', questionId: question!.id!, answer }
+            : lockMode === 'CUSTOM'
+              ? { type: 'CUSTOM', customQuestion: customQuestion.trim(), answer }
+              : lockMode === 'PIN'
+                ? { type: 'PIN', pin: pinCode }
+                : { type: 'NONE' },
         openAt: openAt ? new Date(openAt).toISOString() : undefined,
       });
       postToApp({ type: 'refreshGeofences' });
@@ -189,7 +194,7 @@ export function useBuryForm() {
     placeName, setPlaceName, body, setBody,
     media, counts, addMedia, removeMedia,
     visibility, setVisibility, viewers, setViewers,
-    lockMode, setLockMode, question, setQuestion, answer, setAnswer, pinCode, setPinCode,
+    lockMode, setLockMode, question, setQuestion, answer, setAnswer, customQuestion, setCustomQuestion, pinCode, setPinCode,
     openAt, setOpenAt,
     problems, submit, submitting, error, setError, createdId,
   };

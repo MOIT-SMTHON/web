@@ -4,6 +4,7 @@ import { authApi } from '../api/endpoints';
 import type { User } from '../api/types';
 import { postToApp } from '../native/bridge';
 import { requestPersistentStorage, storage } from '../lib/storage';
+import { forgetPushOnLogout, resyncPush } from '../lib/push';
 
 interface Session {
   token: string;
@@ -19,7 +20,9 @@ interface AuthValue {
   justSignedUp: boolean;
   login(loginId: string, password: string): Promise<void>;
   signup(loginId: string, password: string, nickname: string): Promise<void>;
-  logout(): void;
+  logout(): Promise<void>;
+  /** 닉네임·프로필 사진을 바꾼 뒤 저장된 내 정보도 바꾼다 */
+  updateUser(u: User): void;
 }
 
 const Ctx = createContext<AuthValue | null>(null);
@@ -93,13 +96,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const r = await authApi.login({ loginId, password });
         setJustSignedUp(false);
         save({ token: r.accessToken, user: r.user, issuedAt: Date.now() });
+        void resyncPush();
       },
       signup: async (loginId, password, nickname) => {
         const r = await authApi.signup({ loginId, password, nickname });
         setJustSignedUp(true);
         save({ token: r.accessToken, user: r.user, issuedAt: Date.now() });
       },
-      logout: () => save(null),
+      logout: async () => {
+        await forgetPushOnLogout(); // 토큰이 있을 때 서버 구독부터 지운다
+        save(null);
+      },
+      updateUser: (u) => {
+        if (current) save({ ...current, user: { id: u.id, loginId: u.loginId, nickname: u.nickname, profileImageUrl: u.profileImageUrl } });
+      },
     }),
     [session, save, justSignedUp],
   );

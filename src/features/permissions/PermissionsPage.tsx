@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { isInApp } from '../../native/bridge';
 import { useLocation } from '../../location/LocationProvider';
+import { peekReturnTo } from '../../lib/returnTo';
+import { enablePush, pushSupport } from '../../lib/push';
 import { isIOS, isStandalone, locationPermissionHelp } from '../../lib/platform';
 
 type PermState = 'unknown' | 'granted' | 'denied' | 'unsupported';
@@ -14,6 +16,7 @@ export function PermissionsPage() {
     !('Notification' in window) ? 'unsupported' : Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'unknown',
   );
   const [media, setMedia] = useState<PermState>('unknown');
+  const [notifError, setNotifError] = useState<string | null>(null);
 
   const locState: PermState = loc.status === 'ok' ? 'granted' : loc.status === 'denied' ? 'denied' : 'unknown';
 
@@ -55,12 +58,29 @@ export function PermissionsPage() {
           <strong>🔔 알림</strong>
           <span className="hint">{badge(notif)}</span>
         </div>
-        <p className="muted">근처에서 추억이 발견되면 알려드려요.</p>
+        <p className="muted">근처에서 추억이 발견되거나, 친구가 새 추억을 묻거나 내 추억을 열면 알려드려요.</p>
+        {notifError && <p className="hint">{notifError}</p>}
         {notif === 'unsupported' && isIOS() && !isStandalone() && (
           <p className="hint">아이폰은 Safari 공유 버튼 › "홈 화면에 추가"로 설치한 앱에서만 알림을 쓸 수 있어요.</p>
         )}
         {notif === 'unknown' && (
-          <button className="btn btn-sm" onClick={async () => setNotif((await Notification.requestPermission()) === 'granted' ? 'granted' : 'denied')}>
+          <button
+            className="btn btn-sm"
+            onClick={async () => {
+              setNotifError(null);
+              if (pushSupport() === 'ok') {
+                // 권한 + 웹 푸시 구독까지 (서버에 알림 설정이 없거나 개발 서버면 권한만 받고 안내)
+                try {
+                  await enablePush();
+                } catch (e) {
+                  setNotifError((e as Error).message);
+                }
+                setNotif(Notification.permission === 'granted' ? 'granted' : Notification.permission === 'denied' ? 'denied' : 'unknown');
+              } else {
+                setNotif((await Notification.requestPermission()) === 'granted' ? 'granted' : 'denied');
+              }
+            }}
+          >
             알림 허용하기
           </button>
         )}
@@ -77,7 +97,7 @@ export function PermissionsPage() {
           </button>
         )}
       </section>
-      <button className="btn btn-primary btn-block" onClick={() => navigate('/', { replace: true })}>
+      <button className="btn btn-primary btn-block" onClick={() => navigate(peekReturnTo(), { replace: true })}>
         지도로 가기
       </button>
     </main>

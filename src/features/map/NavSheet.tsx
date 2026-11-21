@@ -42,7 +42,7 @@ function nextStep(c: MapCapsule): { title: string; detail: string } {
     case 'REVEALED':
       return { title: '정확한 위치가 드러났어요', detail: `안쪽 원까지 ${formatDistance(Math.max(0, d - OPEN_RADIUS_M))} 더 가면 열 수 있어요` };
     case 'OPENABLE':
-      return { title: '추억을 열 수 있어요', detail: c.lock?.type === 'QUESTION' ? '질문에 답하면 열려요' : c.lock?.type === 'PIN' ? '비밀번호 4자리로 열려요' : '바로 열 수 있어요' };
+      return { title: '추억을 열 수 있어요', detail: c.lock?.type === 'QUESTION' || c.lock?.type === 'CUSTOM' ? '질문에 답하면 열려요' : c.lock?.type === 'PIN' ? '비밀번호 4자리로 열려요' : '바로 열 수 있어요' };
     case 'OPENED':
       return { title: '내가 연 추억', detail: '언제든 다시 볼 수 있어요' };
     case 'MINE':

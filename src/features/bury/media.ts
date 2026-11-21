@@ -34,11 +34,11 @@ const MAX_EDGE = 1920;
 const JPEG_QUALITY = 0.8;
 
 /** 긴 변 1920px, JPEG 0.8로 줄인다. 브라우저가 못 여는 형식(예: 크롬의 HEIC)은 원본을 그대로 쓴다 */
-export async function preparePhoto(file: File): Promise<{ blob: Blob; mime: string }> {
+export async function preparePhoto(file: File, maxEdge: number = MAX_EDGE): Promise<{ blob: Blob; mime: string }> {
   const mime = baseMime(file);
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions);
-    const scale = Math.min(1, MAX_EDGE / Math.max(bmp.width, bmp.height));
+    const scale = Math.min(1, maxEdge / Math.max(bmp.width, bmp.height));
     const w = Math.round(bmp.width * scale);
     const h = Math.round(bmp.height * scale);
     const canvas = document.createElement('canvas');

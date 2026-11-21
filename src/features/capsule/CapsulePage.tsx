@@ -11,6 +11,7 @@ import { formatRemaining } from '../../lib/format';
 import { OPEN_RADIUS_M } from '../../lib/stages';
 import { ProgressBar } from '../map/NavSheet';
 import { MemoryCard } from './MemoryCard';
+import { CapsuleEditForm } from './CapsuleEditForm';
 import { useCapsule } from './useCapsule';
 import './capsule.css';
 
@@ -30,11 +31,15 @@ export function CapsulePage() {
   const c = useCapsule(id);
   const [answer, setAnswer] = useState('');
   const [shakeKey, setShakeKey] = useState(0);
+  const [editing, setEditing] = useState(false);
+  const mine = c.content?.owner.id === user?.id;
+  const editableUntilMs = mine && c.content?.editableUntil ? new Date(c.content.editableUntil).getTime() : null;
 
   const lockedOutUntil = c.feedback?.kind === 'lockedOut' ? c.feedback.until : null;
   const openAt = c.info?.openAt ?? (c.feedback?.kind === 'notYet' ? c.feedback.openAt : undefined);
   const openAtMs = openAt ? new Date(openAt).getTime() : null;
-  const now = useNow(lockedOutUntil != null || openAtMs != null);
+  const now = useNow(lockedOutUntil != null || openAtMs != null || editableUntilMs != null);
+  const canEdit = editableUntilMs != null && editableUntilMs > now;
 
   useEffect(() => {
     if (c.feedback?.kind === 'wrong') {
@@ -53,7 +58,25 @@ export function CapsulePage() {
       {c.status === 'notFound' && <Empty>캡슐을 찾을 수 없어요</Empty>}
       {c.status === 'content' && c.content && (
         <div className="memory-reveal">
-          <MemoryCard c={c.content} isMine={c.content.owner.id === user?.id} />
+          {editing && canEdit ? (
+            <CapsuleEditForm
+              c={c.content}
+              onCancel={() => setEditing(false)}
+              onSaved={(n) => {
+                c.setContent(n);
+                setEditing(false);
+              }}
+            />
+          ) : (
+            <>
+              <MemoryCard c={c.content} isMine={mine} />
+              {canEdit && (
+                <button className="btn btn-block" onClick={() => setEditing(true)}>
+                  고치기 · {formatRemaining(editableUntilMs! - now)} 남음
+                </button>
+              )}
+            </>
+          )}
           <Link className="btn btn-block" to={`/?focus=${c.content.id}`}>
             지도에서 보기
           </Link>
@@ -66,7 +89,7 @@ export function CapsulePage() {
             const state = c.justOpened ? 'openable' : info ? stageToState(info.stage) : 'fog';
             const stage = info?.stage;
             const lock = info?.lock;
-            const kind = lock?.type === 'PIN' ? ('PIN' as const) : lock?.type === 'QUESTION' ? lock.question : undefined;
+            const kind = lock?.type === 'PIN' ? ('PIN' as const) : lock?.type === 'QUESTION' || lock?.type === 'CUSTOM' ? lock.question : undefined;
             const needsAnswer = !!kind;
             const lockedOut = lockedOutUntil != null && lockedOutUntil > now;
             const notYet = openAtMs != null && openAtMs > now;
@@ -98,7 +121,7 @@ export function CapsulePage() {
                       </p>
                     )}
                     {notYet && openAtMs && <p className="nav-title">열리기까지 {formatRemaining(openAtMs - now)}</p>}
-                    {lock?.type === 'QUESTION' && lock.question && <p className="nav-title">{lock.question.text}</p>}
+                    {(lock?.type === 'QUESTION' || lock?.type === 'CUSTOM') && lock.question && <p className="nav-title">{lock.question.text}</p>}
                     {lock?.type === 'PIN' && <p className="nav-title">비밀번호 4자리를 넣어 주세요</p>}
                     {needsAnswer && <LockAnswerInput kind={kind!} value={answer} onChange={setAnswer} autoFocus disabled={lockedOut || notYet} />}
                     {c.feedback?.kind === 'wrong' && <p className="error-text">답이 맞지 않아요. 남은 기회 {c.feedback.remaining}번</p>}
