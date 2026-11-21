@@ -27,12 +27,12 @@
 
 ## 4. GitHub 레포 만든 뒤
 
-- [ ] `git remote add origin <레포 주소> && git push -u origin main` (커밋은 로컬에만 있음, `.env`는 커밋 안 됨. `git ls-files | grep env`로 `.env.example`만 보이는지 확인)
+- [x] `https://github.com/MOIT-SMTHON/web`에 push 완료 (기록 전체에서 `.env`·키·토큰 없음 확인)
 
 ## 5. 배포 전에 (2단계)
 
-- [ ] Vercel/Cloudflare Pages에 `VITE_API_BASE_URL`, `VITE_KAKAO_JS_KEY` 설정, SPA 라우팅(모든 경로 → index.html)
-- [ ] 배포 도메인을 **카카오 사이트 도메인 · 백엔드 `CORS_ALLOWED_ORIGINS` · R2 버킷 CORS(PUT·GET)** 세 곳에 추가 — `CORS_ALLOWED_ORIGINS`는 따옴표 없이 쉼표로만
+- [ ] Cloudflare Pages에 레포 연결: 빌드 `npm run build`, 출력 `dist`, 환경 변수 `VITE_API_BASE_URL`·`VITE_KAKAO_JS_KEY` (README "배포 (Cloudflare Pages)")
+- [ ] `https://<프로젝트명>.pages.dev`를 **카카오 사이트 도메인 · 백엔드 `CORS_ALLOWED_ORIGINS` · R2 버킷 CORS(PUT·GET)** 세 곳에 추가 — `CORS_ALLOWED_ORIGINS`는 따옴표 없이 쉼표로만
 - [ ] 폰(HTTPS 배포 주소)에서 **음성 녹음** 확인 — PC Chrome에서는 `npm run test:voice`로 확인함
 - [ ] 아이폰에서 찍은 사진(HEIC)·동영상·음성이 안드로이드에서, 반대로도 재생되는지
 - [ ] 앱 껍데기 담당에게 README의 "웹 ↔ 앱 메시지 규약" 표 전달

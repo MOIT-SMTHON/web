@@ -25,7 +25,7 @@ npm run preview          # 빌드 후 http://localhost:4173 — PWA(서비스 �
 
 | 명령 | 하는 일 |
 |---|---|
-| `npm run dev` | 개발 서버 (5173 고정, 카카오에 등록된 포트) |
+| `npm run dev` | 개발 서버 (5173 고정, 카카오에 등록된 포트). Node 22.12 이상 |
 | `npm run build` | 타입 검사(`typecheck`) + 프로덕션 빌드 (`dist/`) |
 | `npm run typecheck` | 앱(`tsconfig.json`)과 vite 설정(`tsconfig.node.json`) 타입 검사 |
 | `npm run preview` | 빌드 후 4173에서 미리보기 (PWA·서비스 워커 확인용). 백엔드·R2를 직접 부름 |
@@ -45,6 +45,53 @@ npm run preview          # 빌드 후 http://localhost:4173 — PWA(서비스 �
 |---|---|
 | `VITE_API_BASE_URL` | 배포된 백엔드 주소, **끝에 `/api` 포함** (예: `https://xxx.up.railway.app/api`) |
 | `VITE_KAKAO_JS_KEY` | 카카오디벨로퍼스 **JavaScript 키** (REST 키 아님). 사이트 도메인에 5173·4173·배포 도메인 등록 필요 |
+
+## 배포 (Cloudflare Pages)
+
+GitHub 레포(`MOIT-SMTHON/web`)를 연결해 `main`에 push할 때마다 자동 배포합니다.
+
+### 처음 한 번 설정
+
+Cloudflare 대시보드 → **Workers & Pages → Create → Pages → Connect to Git** → `MOIT-SMTHON/web` 선택.
+
+| 항목 | 값 |
+|---|---|
+| Production branch | `main` |
+| Framework preset | `Vite` (없으면 `None`) |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Root directory | 비워 둠 (레포 루트) |
+| 환경 변수 (Production) | `VITE_API_BASE_URL`, `VITE_KAKAO_JS_KEY` — 값은 로컬 `.env`와 같게 |
+
+- Node 버전은 레포의 `.node-version`(22)을 Cloudflare가 읽습니다. Vite 8은 Node 20.19+ / 22.12+가 필요해서 넣어 둠.
+- 환경 변수는 **빌드할 때 JS에 박힙니다**. 값을 바꾸면 **다시 배포(Retry deployment)** 해야 반영됩니다.
+- `VITE_` 변수는 브라우저에서 누구나 볼 수 있습니다. 백엔드 주소와 카카오 **JavaScript 키**는 공개돼도 되는 값이지만, `JWT_SECRET`·R2 접근 키·카카오 REST/Admin 키 같은 비밀값은 절대 넣지 마세요.
+
+### SPA 라우팅
+
+따로 설정할 것 없음. `dist`에 최상위 `404.html`이 없으면 Cloudflare Pages가 모든 경로를 `index.html`로 보내 줍니다(새로고침해도 `/capsules/123`이 열림). **`public/404.html`을 만들면 이 동작이 꺼지니** 만들지 마세요.
+
+### 배포 주소 등록 (세 곳 모두)
+
+첫 배포가 끝나면 `https://<프로젝트명>.pages.dev` 주소가 생깁니다. 이 주소를 세 곳에 추가해야 지도·로그인·업로드가 동작합니다.
+
+| 어디 | 무엇 |
+|---|---|
+| 카카오디벨로퍼스 → 앱 → 플랫폼 → Web 사이트 도메인 | `https://<프로젝트명>.pages.dev` |
+| 백엔드 배포 서버 환경 변수 `CORS_ALLOWED_ORIGINS` | 기존 값 뒤에 `,https://<프로젝트명>.pages.dev` (**따옴표 없이 쉼표로만**) 후 재시작 |
+| R2 버킷 → Settings → CORS policy | `AllowedOrigins`에 같은 주소 추가 (`PUT`·`GET` 허용) |
+
+- 주소 끝에 `/`를 붙이지 않습니다.
+- 커스텀 도메인을 붙이면 그 도메인도 세 곳에 똑같이 추가합니다.
+- PR·브랜치 미리보기 주소(`<해시>.<프로젝트명>.pages.dev`)는 세 곳에 등록돼 있지 않아 **지도·API가 막힙니다**. 확인은 운영 주소에서 하세요.
+
+### 배포 후 확인
+
+1. `https://<프로젝트명>.pages.dev` 접속 → 로그인 → 지도가 보임 (안 보이면 카카오 도메인)
+2. 개발자 도구 콘솔에 CORS 에러가 없음 (있으면 `CORS_ALLOWED_ORIGINS`)
+3. 사진 1장 묻기 성공 (업로드에서 막히면 R2 CORS)
+4. 주소창에 `/me`를 직접 치고 새로고침 → 화면이 열림
+5. **폰에서** 위치·카메라·마이크(음성 녹음) 권한 → HTTPS라 동작해야 함. 아이폰은 Safari 공유 → "홈 화면에 추가"로 PWA 설치 확인
 
 ## 폴더 구조
 
@@ -170,7 +217,7 @@ scripts/
 
 ## 남은 일 · TODO
 
-- [ ] 배포(Vercel 또는 Cloudflare Pages): SPA 라우팅(새로고침 404 방지) 설정, 환경 변수, **카카오 도메인 · 백엔드 `CORS_ALLOWED_ORIGINS` · R2 버킷 CORS에 배포 도메인 추가**
+- [ ] Cloudflare Pages 첫 배포 → `pages.dev` 주소를 카카오·백엔드 CORS·R2 CORS에 추가 (위 "배포" 참고)
 - [ ] 아이폰은 HTTPS에서만 위치·카메라·마이크가 동작 → 배포 주소로 테스트
 - [ ] 4단계 디자인: 토큰 값, 캡슐 아이콘 4종, 애니메이션(묻히기·단계 변화·흔들림·열리기), 빈 상태·권한 거부 화면
 - [ ] PWA 아이콘은 임시(`scripts/make-icons.mjs`가 만든 단색 아이콘)
