@@ -1,20 +1,20 @@
-# MOIT Web
+# MOIT · Web
 
 > **MOIT — MEMORY를 잇다**
 > 장소에 추억을 묻어 두면, 친구가 그곳에 가까워질수록 추억이 단계적으로 드러나는 **위치 기반 타임캡슐** 서비스의 웹(PWA)입니다.
 
 > [!NOTE]
-> 2026년 11월 SMTHON 해커톤 결과물입니다. 해커톤이 끝나 배포 사이트(Cloudflare Workers)는 내렸습니다. 로컬 실행 방법은 [아래](#시작하기)에 있습니다.
+> 2026년 11월 SMTHON 해커톤 결과물입니다. 해커톤이 끝나 배포 환경은 모두 내렸고, [로컬에서 실행](#실행)할 수 있습니다. 서비스 소개와 화면은 [MOIT-SMTHON](https://github.com/MOIT-SMTHON)에 있습니다.
 
-| 저장소 | 역할 |
-|---|---|
-| **web** (여기) | React PWA, 카카오맵 지도 화면 |
-| [server](https://github.com/MOIT-SMTHON/server) | Spring Boot API, 거리 단계 판정, 잠금, 미디어 서명 URL (전체 아키텍처는 여기) |
-| [app](https://github.com/MOIT-SMTHON/app) | 안드로이드 앱 (이 웹을 웹뷰로 띄움 + 백그라운드 지오펜스 알림) |
+| 저장소 | 역할 | 스택 |
+|---|---|---|
+| [server](https://github.com/MOIT-SMTHON/server) | Spring Boot API, 거리 단계 판정, 잠금, 미디어 서명 URL | Java 21 · Spring Boot 4.2 · PostgreSQL 17 |
+| **web** (여기) | PWA, 카카오맵 지도 화면 (iPhone·Android 공용 화면) | React 19 · Vite 8 · TypeScript |
+| [app](https://github.com/MOIT-SMTHON/app) | 안드로이드 앱 (웹뷰 + 백그라운드 지오펜스 알림) | React Native · Expo |
 
-아이폰은 Safari PWA로, 안드로이드는 같은 웹을 앱 웹뷰로 씁니다. 화면을 한 번 만들어 두 플랫폼에서 함께 씁니다.
+## 하는 일
 
-## 주요 기능
+아이폰은 Safari PWA로, 안드로이드는 같은 웹을 [app](https://github.com/MOIT-SMTHON/app)의 웹뷰로 씁니다. 화면을 한 번 만들어 두 플랫폼에서 함께 씁니다.
 
 | 기능 | 내용 |
 |---|---|
@@ -25,7 +25,7 @@
 | **열기 연출** | 흔들리다 열리는 애니메이션, 묻은 뒤에는 묻히는 연출 후 지도로 이동 |
 | **데모 모드** | 걷지 않고 400 → 200 → 100m 흐름을 재현하는 시연용 기능 |
 
-## 화면 설계에서 고민한 부분
+## 기술적으로 고민한 부분
 
 - **원은 내 위치가 아니라 추억 기준으로** 그립니다. 추억에 가까워질수록 드러나는 느낌을 주기 위해서입니다. 400m 단계의 원은 서버가 준 어긋난 중심으로 그려서 위치가 미리 드러나지 않습니다.
 - **지도에는 목표 추억 하나의 원만** 그리고, 나머지는 하단 목록(단계·거리순)에서 골라 목표를 바꿉니다. 추억이 많아져도 지도가 어지럽지 않게 하려는 선택입니다.
@@ -39,11 +39,34 @@
 
 ## 기술 스택
 
-React 19 · Vite 8 · TypeScript · React Router · vite-plugin-pwa · 카카오맵 JavaScript SDK · Cloudflare Workers (정적 배포)
+| 영역 | 사용 |
+|---|---|
+| 언어·프레임워크 | TypeScript, React 19, React Router |
+| 빌드 | Vite 8, vite-plugin-pwa |
+| 지도 | 카카오맵 JavaScript SDK (지도·장소 검색) |
+| 상태 관리 | 라이브러리 없이 context + 작은 훅 (화면 수가 적고, 디자인 교체 때 의존성을 줄이려고) |
+| 알림 | Web Push (Service Worker) |
+| 배포 | Cloudflare Workers (정적 배포) |
 
-상태 관리 라이브러리 없이 context와 작은 훅으로 구성했습니다. 화면 수가 많지 않고, 디자인을 바꿀 때 의존성을 줄이려는 선택입니다.
+## 폴더 구조
 
-## 시작하기
+```
+src/
+├─ styles/tokens.css    디자인 토큰 (색·글꼴·간격은 여기서만)
+├─ config/env.ts        환경 변수는 여기서만 읽음
+├─ api/                 API 클라이언트, 엔드포인트, 타입
+├─ auth/                로그인 상태
+├─ location/            위치 공급자 (앱 / 브라우저 / 데모 모드)
+├─ native/bridge.ts     웹 ↔ 안드로이드 앱 메시지
+├─ kakao/               카카오맵 SDK 로더
+├─ components/          공용 UI (캡슐 아이콘, 지도 도형, 잠금 입력 등)
+└─ features/            화면별 폴더: use*.ts(데이터) + *.tsx(화면)
+   └─ map/ bury/ capsule/ friends/ profile/ auth/ permissions/
+scripts/                테스트, 아이콘 생성
+docs/                   상세 문서
+```
+
+## 실행
 
 Node 22.12 이상이 필요합니다. 백엔드는 [server](https://github.com/MOIT-SMTHON/server)를 로컬에서 실행해 연결합니다.
 
@@ -68,24 +91,6 @@ npm run dev            # http://localhost:5173
 | `VITE_KAKAO_JS_KEY` | 카카오 디벨로퍼스의 **JavaScript 키** (REST 키 아님). 사이트 도메인에 `http://localhost:5173` 등록 필요 |
 
 `VITE_` 값은 빌드 결과에 들어가 브라우저에서 보이므로 비밀값은 넣지 않습니다.
-
-## 폴더 구조
-
-```
-src/
-├─ styles/tokens.css    디자인 토큰 (색·글꼴·간격은 여기서만)
-├─ config/env.ts        환경 변수는 여기서만 읽음
-├─ api/                 API 클라이언트, 엔드포인트, 타입
-├─ auth/                로그인 상태
-├─ location/            위치 공급자 (앱 / 브라우저 / 데모 모드)
-├─ native/bridge.ts     웹 ↔ 안드로이드 앱 메시지
-├─ kakao/               카카오맵 SDK 로더
-├─ components/          공용 UI (캡슐 아이콘, 지도 도형, 잠금 입력 등)
-└─ features/            화면별 폴더: use*.ts(데이터) + *.tsx(화면)
-   └─ map/ bury/ capsule/ friends/ profile/ auth/ permissions/
-scripts/                테스트, 아이콘 생성
-docs/                   상세 문서
-```
 
 ## 데모 모드
 
